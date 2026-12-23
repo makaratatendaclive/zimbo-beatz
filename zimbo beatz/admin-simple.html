@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - Zimbo Beatz</title>
+
+  <script>
+    if (localStorage.theme === 'light') document.documentElement.classList.remove('dark');
+    else document.documentElement.classList.add('dark');
+  </script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style id="zb-ambient-texture">
+  html { background: #ffffff; }
+  html.dark { background: #050B08; }
+  body { background: transparent !important; position: relative; }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background:
+      radial-gradient(1100px 700px at 8% -15%, rgba(16,185,129,.28), transparent 62%),
+      radial-gradient(900px 600px at 95% 0%, rgba(52,211,153,.22), transparent 60%),
+      radial-gradient(900px 700px at 50% 115%, rgba(5,150,105,.20), transparent 65%),
+      linear-gradient(180deg, #ecfdf5 0%, #ffffff 58%);
+  }
+
+  .dark body::before {
+    background:
+      radial-gradient(1100px 700px at 8% -15%, rgba(16,185,129,.36), transparent 62%),
+      radial-gradient(900px 600px at 95% 0%, rgba(52,211,153,.22), transparent 60%),
+      radial-gradient(900px 700px at 50% 115%, rgba(6,95,70,.38), transparent 65%),
+      linear-gradient(180deg, #06130E 0%, #040A07 55%, #0A0F0D 100%);
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: .16;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  }
+
+  main, section[class*="bg-white"], section[class*="bg-[#0A0F0D]"] { background-color: transparent !important; }
+  nav { background-color: rgba(255,255,255,.72) !important; }
+  .dark nav { background-color: rgba(6,19,14,.70) !important; }
+  footer { background-color: rgba(255,255,255,.55) !important; backdrop-filter: blur(12px); }
+  .dark footer { background-color: rgba(5,11,8,.60) !important; }
+</style>
+</head>
+<body class="antialiased selection:bg-brand selection:text-white">
+
+  <!-- ADMIN LOGIN GATE -->
+  <div id="adminGate" class="fixed inset-0 z-[1000] bg-gray-50 dark:bg-[#0A0F0D] flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white dark:bg-[#111A16] border border-gray-200 dark:border-white/10 rounded-3xl p-8 shadow-2xl">
+      <div class="text-center mb-6">
+        <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-500 text-2xl">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <h2 class="text-2xl font-extrabold text-gray-900 dark:text-white">Admin Login</h2>
+        <p class="text-sm text-gray-500 mt-1">Restricted area.</p>
+      </div>
+      <div class="space-y-4">
+        <input id="adminUser" type="text" placeholder="Username" class="w-full bg-gray-50 dark:bg-[#0A0F0D] border border-gray-300 dark:border-white/10 rounded-xl p-3 text-gray-900 dark:text-white focus:border-brand outline-none">
+        <input id="adminPass" type="password" placeholder="Password" class="w-full bg-gray-50 dark:bg-[#0A0F0D] border border-gray-300 dark:border-white/10 rounded-xl p-3 text-gray-900 dark:text-white focus:border-brand outline-none">
+        <button onclick="tryAdminLogin()" class="w-full bg-brand text-black font-bold py-3.5 rounded-xl hover:bg-brand-hover transition">Unlock Admin</button>
+        <p id="adminGateError" class="text-red-500 text-xs font-medium text-center h-4"></p>
+      </div>
+      <a href="index.html" class="block text-center text-xs text-gray-500 hover:text-brand mt-4"><i class="fa-solid fa-arrow-left mr-1"></i> Back to site</a>
+    </div>
+  </div>
+
+  <!-- NAVBAR -->
+  <nav class="sticky top-0 z-50 bg-white/80 dark:bg-[#0A0F0D]/80 backdrop-blur-md border-b border-gray-200 dark:border-white/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-20">
+      <a href="index.html" class="flex items-center">
+        <img src="img/zimbologo.png" class="h-10 w-auto" onerror="this.style.display='none'">
+        <span class="text-xl font-bold dark:text-white ml-2">ZimboBeatz</span>
+        <span class="ml-3 px-2 py-1 bg-red-500/10 text-red-500 text-xs font-bold rounded uppercase border border-red-500/20">Admin</span>
+      </a>
+      <div class="flex items-center gap-3">
+        <button onclick="toggleTheme()" class="w-10 h-10 rounded-full border border-gray-300 dark:border-white/10 flex items-center justify-center text-gray-500">
+          <i class="fa-solid fa-circle-half-stroke"></i>
+        </button>
+        <button onclick="logoutAdmin()" class="text-sm font-semibold px-4 py-2.5 rounded-lg border border-gray-300 dark:border-white/10 text-gray-600 dark:text-gray-300">
+          <i class="fa-solid fa-right-from-bracket mr-1"></i> Logout
+        </button>
+        <a href="index.html" class="bg-gray-900 dark:bg-white text-white dark:text-black text-sm font-semibold px-5 py-2.5 rounded-lg">Back to Site</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 min-h-screen">
+    <div class="mb-10 text-center">
+      <h1 class="text-3xl md:text-4xl font-extrabold text-gray-900 dark:text-white mb-2"><i class="fa-solid fa-shield-halved text-brand mr-2"></i>Admin Control Center</h1>
+      <p class="text-gray-500">Verify EcoCash payments and manage platform subscriptions.</p>
+    </div>
+
+    <div class="flex justify-center mb-10">
+      <div class="bg-gray-100 dark:bg-[#111A16] p-1 rounded-xl inline-flex border border-gray-200 dark:border-white/5">
+        <button onclick="switchTab('purchases')" id="tab-purchases" class="px-6 py-2.5 rounded-lg text-sm font-bold bg-white dark:bg-[#0A0F0D] text-gray-900 dark:text-white">Purchases</button>
+        <button onclick="switchTab('subscriptions')" id="tab-subscriptions" class="px-6 py-2.5 rounded-lg text-sm font-bold text-gray-500">Subscriptions</button>
+        <button onclick="switchTab('verifications')" id="tab-verifications" class="px-6 py-2.5 rounded-lg text-sm font-bold text-gray-500">Verifications</button>
+      </div>
+    </div>
+
+    <div id="section-purchases" class="space-y-6">
+      <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Pending Purchases</h2>
+      <div id="purchasesList" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="text-gray-500 animate-pulse">Loading purchases...</div>
+      </div>
+    </div>
+
+    <div id="section-subscriptions" class="space-y-6 hidden">
+      <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Pending License Generator Subscriptions ($2.50/mo)</h2>
+      <div id="subscriptionsList" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="text-gray-500 animate-pulse">Loading subscriptions...</div>
+      </div>
+    </div>
+
+    <div id="section-verifications" class="space-y-6 hidden">
+      <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Pending Verified Badges ($2/mo)</h2>
+      <div id="verificationsList" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="text-gray-500 animate-pulse">Loading verifications...</div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://wesobppczqifjwerafkp.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_LgnYY3mZjB1QcF5RP3a1oQ_-4TcyfI7";
+    const { createClient } = supabase;
+    const _supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const ADMIN_USER_B64 = "cm9vdFppbWJv";        // rootZimbo
+    const ADMIN_PASS_B64 = "S2x5dmVaaW1iMA==";    // fix below
+    const ADMIN_PASS_B64_REAL = "S2x5dmVaWltiMA=="; // placeholder
+    const ADMIN_PASS_ACTUAL_B64 = btoa("KlyveZimb0");
+    const ADMIN_SESSION_KEY = 'zb_admin_ok';
+
+    function isAdminAuthed() { return sessionStorage.getItem(ADMIN_SESSION_KEY) === '1'; }
+
+    function tryAdminLogin() {
+      const u = document.getElementById('adminUser').value.trim();
+      const p = document.getElementById('adminPass').value;
+      const err = document.getElementById('adminGateError');
+      if (u === atob(ADMIN_USER_B64) && p === atob(ADMIN_PASS_ACTUAL_B64)) {
+        sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+        document.getElementById('adminGate').classList.add('hidden');
+        err.textContent = '';
+        bootAdmin();
+      } else {
+        err.textContent = 'Invalid credentials. Access denied.';
+        document.getElementById('adminPass').value = '';
+      }
+    }
+
+    function logoutAdmin() { sessionStorage.removeItem(ADMIN_SESSION_KEY); location.reload(); }
+    function bootAdmin() { loadPurchases(); loadSubscriptions(); loadVerifications(); }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      if (html.classList.contains('dark')) { html.classList.remove('dark'); localStorage.theme = 'light'; }
+      else { html.classList.add('dark'); localStorage.theme = 'dark'; }
+    }
+
+    function switchTab(tab) {
+      const a = 'px-6 py-2.5 rounded-lg text-sm font-bold bg-white dark:bg-[#0A0F0D] text-gray-900 dark:text-white';
+      const i = 'px-6 py-2.5 rounded-lg text-sm font-bold text-gray-500';
+      document.getElementById('tab-purchases').className = tab === 'purchases' ? a : i;
+      document.getElementById('tab-subscriptions').className = tab === 'subscriptions' ? a : i;
+      document.getElementById('tab-verifications').className = tab === 'verifications' ? a : i;
+      document.getElementById('section-purchases').classList.toggle('hidden', tab !== 'purchases');
+      document.getElementById('section-subscriptions').classList.toggle('hidden', tab !== 'subscriptions');
+      document.getElementById('section-verifications').classList.toggle('hidden', tab !== 'verifications');
+    }
+
+    async function loadPurchases() {
+      if (!isAdminAuthed()) return;
+      const list = document.getElementById('purchasesList');
+      try {
+        const { data: purchases, error } = await _supabase.from('purchases').select('*').eq('status', 'pending').order('created_at', { ascending: false });
+        if (error) throw error;
+        if (!purchases.length) { list.innerHTML = '<div class="col-span-full text-center text-gray-500 py-10 bg-gray-50 dark:bg-[#111A16] rounded-2xl">No pending purchases.</div>'; return; }
+
+        const ids = [...new Set(purchases.map(p => p.beat_id))];
+        const buyerIds = [...new Set(purchases.map(p => p.buyer_id))];
+        const { data: beats } = await _supabase.from('beats').select('id, title, producer_id').in('id', ids);
+        const { data: kits } = await _supabase.from('sound_kits').select('id, title, producer_id').in('id', ids);
+        const { data: buyers } = await _supabase.from('profiles').select('id, full_name').in('id', buyerIds);
+
+        const itemMap = {};
+        beats?.forEach(b => itemMap[b.id] = b.title);
+        kits?.forEach(k => itemMap[k.id] = k.title);
+        const buyerMap = {};
+        buyers?.forEach(b => buyerMap[b.id] = b.full_name || 'Unknown');
+
+        list.innerHTML = purchases.map(p => `
+          <div class="bg-gray-50 dark:bg-[#111A16] border border-gray-200 dark:border-white/5 rounded-2xl p-6">
+            <div class="flex justify-between items-start mb-4">
+              <div>
+                <h3 class="text-lg font-bold text-gray-900 dark:text-white">${itemMap[p.beat_id] || 'Deleted Item'}</h3>
+                <p class="text-sm text-gray-500">Buyer: ${buyerMap[p.buyer_id] || 'Unknown'}</p>
+              </div>
+              <span class="bg-brand/10 text-brand text-xs font-bold px-2 py-1 rounded uppercase">${p.license_type || 'lease'}</span>
+            </div>
+            <div class="space-y-1 text-sm text-gray-600 dark:text-gray-300 mb-4 bg-white dark:bg-[#0A0F0D] p-3 rounded-lg">
+              <p class="flex justify-between"><span>Amount:</span><span class="font-bold text-brand">$${parseFloat(p.amount || 0).toFixed(2)}</span></p>
+              <p class="flex justify-between"><span>EcoCash:</span><span class="font-mono">${p.ecocash_number || 'N/A'}</span></p>
+              <p class="flex justify-between"><span>TX Ref:</span><span class="font-mono">${p.transaction_ref || 'N/A'}</span></p>
+            </div>
+            <button onclick="approvePurchase('${p.id}')" class="w-full bg-brand text-black font-bold py-3 rounded-xl hover:bg-brand-hover transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-check"></i> Approve & Release
+            </button>
+          </div>`).join('');
+      } catch (err) { list.innerHTML = `<p class="text-red-500">Error: ${err.message}</p>`; }
+    }
+
+    async function approvePurchase(id) {
+      if (!isAdminAuthed()) return;
+      if (!confirm('Verify this payment and release files?')) return;
+      const { error } = await _supabase.rpc('approve_purchase', { purchase_id: id });
+      if (error) return alert(error.message);
+      alert('Purchase approved!');
+      loadPurchases();
+    }
+
+    async function loadSubscriptions() {
+      if (!isAdminAuthed()) return;
+      const list = document.getElementById('subscriptionsList');
+      const { data: profiles, error } = await _supabase.from('profiles').select('*').eq('subscription_status', 'pending');
+      if (error) { list.innerHTML = `<p class="text-red-500">${error.message}</p>`; return; }
+      if (!profiles.length) { list.innerHTML = '<div class="col-span-full text-center text-gray-500 py-10">No pending subscriptions.</div>'; return; }
+      list.innerHTML = profiles.map(p => `
+        <div class="bg-gray-50 dark:bg-[#111A16] border border-gray-200 dark:border-white/5 rounded-2xl p-6">
+          <h3 class="text-lg font-bold text-gray-900 dark:text-white">${p.full_name || 'Producer'}</h3>
+          <p class="text-sm text-gray-500 mb-3">@${p.username || 'producer'}</p>
+          <div class="text-sm space-y-1 mb-4 bg-white dark:bg-[#0A0F0D] p-3 rounded-lg">
+            <p class="flex justify-between"><span>EcoCash:</span><span class="font-mono">${p.ecocash_number || 'N/A'}</span></p>
+            <p class="flex justify-between"><span>TX Ref:</span><span class="font-mono">${p.subscription_txn || 'N/A'}</span></p>
+          </div>
+          <button onclick="approveSubscription('${p.id}')" class="w-full bg-brand text-black font-bold py-3 rounded-xl flex items-center justify-center gap-2">
+            <i class="fa-solid fa-check"></i> Activate Subscription
+          </button>
+        </div>`).join('');
+    }
+
+    async function approveSubscription(id) {
+      if (!isAdminAuthed()) return;
+      if (!confirm('Activate subscription for 1 month?')) return;
+      const exp = new Date(); exp.setMonth(exp.getMonth() + 1);
+      const { error } = await _supabase.from('profiles').update({ subscription_status: 'active', subscription_ends_at: exp.toISOString() }).eq('id', id);
+      if (error) return alert(error.message);
+      loadSubscriptions();
+    }
+
+    async function loadVerifications() {
+      if (!isAdminAuthed()) return;
+      const list = document.getElementById('verificationsList');
+      const { data: profiles, error } = await _supabase.from('profiles').select('*').eq('verified_status', 'pending');
+      if (error) { list.innerHTML = `<p class="text-red-500">${error.message}</p>`; return; }
+      if (!profiles.length) { list.innerHTML = '<div class="col-span-full text-center text-gray-500 py-10">No pending verifications.</div>'; return; }
+      list.innerHTML = profiles.map(p => `
+        <div class="bg-gray-50 dark:bg-[#111A16] border border-gray-200 dark:border-white/5 rounded-2xl p-6">
+          <h3 class="text-lg font-bold text-gray-900 dark:text-white">${p.full_name || 'Producer'}</h3>
+          <p class="text-sm text-gray-500 mb-3">@${p.username || 'producer'}</p>
+          <div class="text-sm space-y-1 mb-4 bg-white dark:bg-[#0A0F0D] p-3 rounded-lg">
+            <p class="flex justify-between"><span>EcoCash:</span><span class="font-mono">${p.ecocash_number || 'N/A'}</span></p>
+            <p class="flex justify-between"><span>TX Ref:</span><span class="font-mono">${p.verified_txn || 'N/A'}</span></p>
+          </div>
+          <button onclick="approveVerified('${p.id}')" class="w-full bg-blue-500 text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2">
+            <i class="fa-solid fa-circle-check"></i> Approve Verified Badge
+          </button>
+        </div>`).join('');
+    }
+
+    async function approveVerified(id) {
+      if (!isAdminAuthed()) return;
+      if (!confirm('Approve verified badge for 30 days?')) return;
+      const exp = new Date(); exp.setMonth(exp.getMonth() + 1);
+      const { error } = await _supabase.from('profiles').update({ verified_status: 'active', verified_ends_at: exp.toISOString(), is_verified: true }).eq('id', id);
+      if (error) return alert(error.message);
+      loadVerifications();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      ['adminUser', 'adminPass'].forEach(id => document.getElementById(id).addEventListener('keydown', e => { if (e.key === 'Enter') tryAdminLogin(); }));
+      if (isAdminAuthed()) { document.getElementById('adminGate').classList.add('hidden'); bootAdmin(); }
+    });
+  </script>
+</body>
+</html>

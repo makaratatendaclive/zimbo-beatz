@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>License Generator - Zimbo Beatz</title>
+  <script>if (localStorage.theme === 'light') document.documentElement.classList.remove('dark'); else document.documentElement.classList.add('dark');</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode:'class', theme:{ extend:{ fontFamily:{sans:['Inter','sans-serif']}, colors:{ brand:{ DEFAULT:'#10B981', hover:'#059669' } } } } }</script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>body{font-family:'Inter',sans-serif;background:#fff;color:#0f172a}.dark body{background:#0A0F0D;color:#fff}</style>
+</head>
+<body class="min-h-screen">
+
+  <nav class="sticky top-0 z-50 bg-white/80 dark:bg-[#0A0F0D]/80 backdrop-blur-md border-b border-gray-200 dark:border-white/5">
+    <div class="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2 font-bold text-xl text-gray-900 dark:text-white">
+        <img src="img/zimbologo.png" class="h-9 w-auto" onerror="this.style.display='none'"> ZimboBeatz
+      </a>
+      <a href="dashboard.html" class="text-sm font-medium text-brand"><i class="fa-solid fa-arrow-left mr-1"></i> Back to Dashboard</a>
+    </div>
+  </nav>
+
+  <main class="max-w-2xl mx-auto px-4 py-12">
+    <h1 class="text-3xl font-extrabold text-gray-900 dark:text-white mb-2"><i class="fa-solid fa-file-signature text-brand mr-2"></i>Lease License Generator</h1>
+    <p id="subStatus" class="text-sm text-gray-500 mb-8">Checking subscription status...</p>
+
+    <div id="lockedNotice" class="hidden bg-yellow-500/10 border border-yellow-500/30 rounded-2xl p-6 text-center mb-6">
+      <p class="font-bold text-yellow-500 mb-3"><i class="fa-solid fa-lock mr-1"></i> Active Pro Subscription Required ($2.50/mo)</p>
+      <a href="dashboard.html" class="inline-block bg-brand text-black font-bold px-5 py-2.5 rounded-xl text-sm">Subscribe on Dashboard</a>
+    </div>
+
+    <form id="licenseForm" onsubmit="generateLicense(event)" class="bg-gray-50 dark:bg-[#111A16] border border-gray-200 dark:border-white/10 rounded-3xl p-6 space-y-4">
+      <div><label class="block text-xs font-semibold text-gray-500 mb-1">Beat Title</label><input id="beatTitle" required class="w-full bg-white dark:bg-[#0A0F0D] border border-gray-300 dark:border-white/10 rounded-xl p-3 text-gray-900 dark:text-white"></div>
+      <div><label class="block text-xs font-semibold text-gray-500 mb-1">Artist / Buyer Name</label><input id="artistName" required class="w-full bg-white dark:bg-[#0A0F0D] border border-gray-300 dark:border-white/10 rounded-xl p-3 text-gray-900 dark:text-white"></div>
+      <div><label class="block text-xs font-semibold text-gray-500 mb-1">Producer Name</label><input id="producerName" required class="w-full bg-white dark:bg-[#0A0F0D] border border-gray-300 dark:border-white/10 rounded-xl p-3 text-gray-900 dark:text-white"></div>
+      <div><label class="block text-xs font-semibold text-gray-500 mb-1">License Price ($)</label><input id="licPrice" type="number" step="0.01" required class="w-full bg-white dark:bg-[#0A0F0D] border border-gray-300 dark:border-white/10 rounded-xl p-3 text-gray-900 dark:text-white"></div>
+      <button type="submit" class="w-full bg-brand text-black font-bold py-3.5 rounded-xl hover:bg-brand-hover transition"><i class="fa-solid fa-file-export mr-1"></i> Generate & Download Contract</button>
+    </form>
+
+    <pre id="output" class="hidden mt-6 whitespace-pre-wrap bg-gray-100 dark:bg-[#0A0F0D] p-5 rounded-2xl text-sm text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-white/10"></pre>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://wesobppczqifjwerafkp.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_LgnYY3mZjB1QcF5RP3a1oQ_-4TcyfI7";
+    const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const { data: { user } } = await _supabase.auth.getUser();
+      if (!user) { location.href = 'index.html?login=1'; return; }
+      const { data: profile } = await _supabase.from('profiles').select('subscription_status, subscription_ends_at, full_name').eq('id', user.id).maybeSingle();
+      const active = profile?.subscription_status === 'active' && (!profile?.subscription_ends_at || new Date(profile.subscription_ends_at) > new Date());
+      if (active) {
+        document.getElementById('subStatus').innerHTML = '<span class="text-brand"><i class="fa-solid fa-check mr-1"></i>Pro Subscription Active</span>';
+        document.getElementById('producerName').value = profile.full_name || '';
+      } else {
+        document.getElementById('subStatus').innerHTML = '<span class="text-red-500"><i class="fa-solid fa-xmark mr-1"></i>Subscription Inactive</span>';
+        document.getElementById('lockedNotice').classList.remove('hidden');
+        document.getElementById('licenseForm').classList.add('opacity-50', 'pointer-events-none');
+      }
+    });
+
+    function generateLicense(e) {
+      e.preventDefault();
+      const title = document.getElementById('beatTitle').value;
+      const artist = document.getElementById('artistName').value;
+      const producer = document.getElementById('producerName').value;
+      const price = document.getElementById('licPrice').value;
+      const date = new Date().toLocaleDateString();
+
+      const contract = `MUSIC LEASE LICENSE AGREEMENT\nDate: ${date}\n\n1. Parties\nProducer: ${producer}\nArtist/Licensee: ${artist}\n\n2. Beat Licensed\n"${title}"\n\n3. Fee\n$${parseFloat(price).toFixed(2)} USD (paid via Zimbo Beatz)\n\n4. Grant of Rights\nProducer grants Licensee a non-exclusive lease right to use "${title}" in one commercial recording and related promotional content.\n\n5. Ownership\nProducer retains full copyright ownership of the instrumental. Licensee owns the new master recording.\n\n6. Credit\nLicensee shall credit "${producer}" in all written and metadata credits.\n\nSigned: ${producer} & ${artist}`;
+
+      const out = document.getElementById('output');
+      out.textContent = contract;
+      out.classList.remove('hidden');
+
+      const blob = new Blob([contract], { type: 'text/plain' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `license-${title.replace(/[^a-z0-9]/gi, '_')}.txt`;
+      a.click();
+    }
+  </script>
+</body>
+</html>

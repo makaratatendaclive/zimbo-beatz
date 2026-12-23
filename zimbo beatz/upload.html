@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Beat - Zimbo Beatz</title>
+
+  <script>
+    if (localStorage.theme === 'light') document.documentElement.classList.remove('dark');
+    else document.documentElement.classList.add('dark');
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: { brand: { DEFAULT: '#10B981', hover: '#059669' } }
+        }
+      }
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #fff; color: #0f172a; transition: background-color .3s, color .3s; }
+    .dark body { background: #0A0F0D; color: #fff; }
+  </style>
+
+  <style id="zb-ambient-texture">
+    html { background: #ffffff; }
+    html.dark { background: #050B08; }
+    body { background: transparent !important; position: relative; }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background:
+        radial-gradient(1100px 700px at 8% -15%, rgba(16,185,129,.28), transparent 62%),
+        radial-gradient(900px 600px at 95% 0%, rgba(52,211,153,.22), transparent 60%),
+        radial-gradient(900px 700px at 50% 115%, rgba(5,150,105,.20), transparent 65%),
+        linear-gradient(180deg, #ecfdf5 0%, #ffffff 58%);
+    }
+
+    .dark body::before {
+      background:
+        radial-gradient(1100px 700px at 8% -15%, rgba(16,185,129,.36), transparent 62%),
+        radial-gradient(900px 600px at 95% 0%, rgba(52,211,153,.22), transparent 60%),
+        radial-gradient(900px 700px at 50% 115%, rgba(6,95,70,.38), transparent 65%),
+        linear-gradient(180deg, #06130E 0%, #040A07 55%, #0A0F0D 100%);
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .16;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+    }
+
+    main { background-color: transparent !important; }
+    nav { background-color: rgba(255,255,255,.72) !important; }
+    .dark nav { background-color: rgba(6,19,14,.70) !important; }
+  </style>
+</head>
+<body class="antialiased selection:bg-brand selection:text-white min-h-screen">
+
+  <nav class="sticky top-0 z-50 backdrop-blur-md border-b border-gray-200 dark:border-white/5">
+    <div class="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2 font-bold text-xl text-gray-900 dark:text-white">
+        <img src="img/zimbologo.png" class="h-9 w-auto" onerror="this.style.display='none'"> ZimboBeatz
+      </a>
+      <div class="hidden md:flex items-center gap-6 text-sm font-medium">
+        <a href="browse.html" class="text-gray-500 hover:text-brand transition"><i class="fa-solid fa-music mr-1"></i> Browse</a>
+        <a href="producers.html" class="text-gray-500 hover:text-brand transition"><i class="fa-solid fa-users mr-1"></i> Producers</a>
+        <a href="upload.html" class="text-brand"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> Sell</a>
+        <a href="dashboard.html" class="text-gray-500 hover:text-brand transition"><i class="fa-solid fa-chart-line mr-1"></i> Dashboard</a>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="toggleTheme()" class="w-10 h-10 rounded-full border border-gray-300 dark:border-white/10 flex items-center justify-center text-gray-500" title="Toggle Theme">
+          <i class="hidden dark:inline fa-solid fa-sun"></i>
+          <i class="inline dark:hidden fa-solid fa-moon"></i>
+        </button>
+        <button id="authButton" class="bg-gray-900 text-white dark:bg-white dark:text-black text-sm font-semibold px-5 py-2.5 rounded-lg">Login</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-xl mx-auto px-4 py-12">
+
+    <!-- PRODUCER GATE -->
+    <div id="uploadGate" class="hidden">
+      <div class="bg-gray-50/90 dark:bg-[#111A16]/90 backdrop-blur-xl border border-gray-200 dark:border-white/10 rounded-3xl p-8 text-center shadow-xl">
+        <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-brand/10 border border-brand/20 flex items-center justify-center text-brand text-3xl">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+        </div>
+        <h2 id="uploadGateTitle" class="text-2xl font-extrabold text-gray-900 dark:text-white mb-2">Producer Account Required</h2>
+        <p id="uploadGateMessage" class="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
+          To upload and sell beats, you must be logged in using a Producer account.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+          <button onclick="goProducerLogin()" class="bg-brand text-black font-bold px-6 py-3 rounded-xl hover:bg-brand-hover transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-right-to-bracket"></i> Login with Producer Account
+          </button>
+          <a href="browse.html" class="bg-gray-200 dark:bg-white/5 text-gray-900 dark:text-white font-bold px-6 py-3 rounded-xl hover:bg-gray-300 dark:hover:bg-white/10 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-music"></i> Browse Beats
+          </a>
+        </div>
+        <button id="uploadSwitchBtn" onclick="switchProducerAccount()" class="hidden mt-4 text-xs font-semibold text-brand hover:underline">
+          <i class="fa-solid fa-rotate mr-1"></i> Sign out & switch to a Producer account
+        </button>
+      </div>
+    </div>
+
+    <!-- UPLOAD FORM -->
+    <div id="uploadFormCard" class="hidden">
+      <h1 class="text-3xl font-extrabold text-gray-900 dark:text-white mb-2">
+        <i class="fa-solid fa-cloud-arrow-up text-brand mr-2"></i>Upload a Beat
+      </h1>
+      <p class="text-gray-500 dark:text-gray-400 mb-8">
+        Publish your beat with MP3, WAV and Stems. License downloads are applied automatically.
+      </p>
+
+      <form id="uploadForm" onsubmit="handleUpload(event)" class="bg-gray-50/85 dark:bg-[#111A16]/85 backdrop-blur border border-gray-200 dark:border-white/10 rounded-3xl p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-gray-500 mb-1">Beat Title *</label>
+          <input id="title" required class="w-full bg-white dark:bg-[#0A0F0D] border border-gray-300 dark:border-white/10 rounded-xl p-3 text-gray-900 dark:text-white outline-none focus:border-brand">
+        </div>
+
+        <!-- COVER / THUMBNAIL -->
+        <div>
+          <label class="block text-xs font-semibold text-gray-500 mb-1">
+            Beat Thumbnail / Cover Image (JPG, PNG) *
+          </label>
+          <input id="coverFile" type="file" accept="image/*" required class="w-full text-sm text-gray-500">
+          <p class="text-[11px] text-gray-400 mt-1">Recommended: 1280×720 (16:9).</p>
+          <div id="coverPreviewWrap" class="hidden mt-3">
+            <img id="coverPreview" class="w-full aspect-video object-cover rounded-xl border border-gray-200 dark:border-white/10">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 mb-1">Lease Price ($) *</label>
+            <input id="priceLease" type="number" step="0.01" min="0" required class="w-full bg-white dark:bg-[#0A0F0D] border border-gray-300 dark:border-white/10 rounded-xl p-3 text-gray-900 dark:text-white outline-none focus:border-brand">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 mb-1">Exclusive Price ($) *</label>
+            <input id="priceExclusive" type="number" step="0.01" min="0" required class="w-full bg-white dark:bg-[#0A0F0D] border border-gray-300 dark:border-white/10 rounded-xl p-3 text-gray-900 dark:text-white outline-none focus:border-brand">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 mb-1">BPM</label>
+            <input id="bpm" type="number" class="w-full bg-white dark:bg-[#0A0F0D] border border-gray-300 dark:border-white/10 rounded-xl p-3 text-gray-900 dark:text-white outline-none focus:border-brand">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 mb-1">Key</label>
+            <input id="key" placeholder="C min" class="w-full bg-white dark:bg-[#0A0F0D] border border-gray-300 dark:border-white/10 rounded-xl p-3 text-gray-900 dark:text-white outline-none focus:border-brand">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 mb-1">Genre</label>
+            <select id="genre" class="w-full bg-white dark:bg-[#0A0F0D] border border-gray-300 dark:border-white/10 rounded-xl p-3 text-gray-900 dark:text-white outline-none focus:border-brand">
+              <option>Afrobeat</option>
+              <option>Hip Hop</option>
+              <option>Amapiano</option>
+              <option>EDM</option>
+              <option>RnB</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- ===== AUDIO FILES ===== -->
+        <div class="border-t border-gray-200 dark:border-white/10 pt-4 space-y-4">
+          <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Audio Files</p>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 mb-1">
+              MP3 File * <span class="text-gray-400 font-normal">(Free & Lease & Exclusive download)</span>
+            </label>
+            <input id="mp3File" type="file" accept=".mp3,audio/mpeg" required class="w-full text-sm text-gray-500">
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 mb-1">
+              WAV File * <span class="text-gray-400 font-normal">(Lease & Exclusive download)</span>
+            </label>
+            <input id="wavFile" type="file" accept=".wav,audio/wav,audio/x-wav" required class="w-full text-sm text-gray-500">
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 mb-1">
+              Stems ZIP * <span class="text-gray-400 font-normal">(Exclusive download only)</span>
+            </label>
+            <input id="stemsFile" type="file" accept=".zip,application/zip" required class="w-full text-sm text-gray-500">
+          </div>
+        </div>
+
+        <button id="submitBtn" type="submit" class="w-full bg-brand text-black font-bold py-3.5 rounded-xl hover:bg-brand-hover transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-upload"></i> Publish Beat
+        </button>
+        <p id="msg" class="text-center text-sm font-bold min-h-[20px]"></p>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://wesobppczqifjwerafkp.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_LgnYY3mZjB1QcF5RP3a1oQ_-4TcyfI7";
+    const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let currentUser = null;
+    let isProducer = false;
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      if (html.classList.contains('dark')) { html.classList.remove('dark'); localStorage.theme = 'light'; }
+      else { html.classList.add('dark'); localStorage.theme = 'dark'; }
+    }
+
+    function goProducerLogin() {
+      _supabase.auth.signOut().finally(() => {
+        window.location.href = 'index.html?login=1&role=producer';
+      });
+    }
+
+    async function switchProducerAccount() {
+      await _supabase.auth.signOut();
+      window.location.href = 'index.html?login=1&role=producer';
+    }
+
+    function showUploadGate(title, message, showSwitch) {
+      document.getElementById('uploadFormCard').classList.add('hidden');
+      document.getElementById('uploadGate').classList.remove('hidden');
+      document.getElementById('uploadGateTitle').textContent = title;
+      document.getElementById('uploadGateMessage').textContent = message;
+      document.getElementById('uploadSwitchBtn').classList.toggle('hidden', !showSwitch);
+    }
+
+    async function checkProducerAccess() {
+      const authBtn = document.getElementById('authButton');
+      const { data: { user } } = await _supabase.auth.getUser();
+
+      if (!user) {
+        currentUser = null; isProducer = false;
+        authBtn.textContent = 'Login';
+        authBtn.onclick = () => window.location.href = 'index.html?login=1&role=producer';
+        showUploadGate('Login as a Producer to Upload', 'You are not logged in. To upload and sell beats, please log in using a Producer account.', false);
+        return;
+      }
+
+      currentUser = user;
+      const { data: profile } = await _supabase.from('profiles').select('role, full_name').eq('id', user.id).maybeSingle();
+
+      authBtn.innerHTML = `<i class="fa-solid fa-user mr-1"></i> ${profile?.full_name || user.email}`;
+      authBtn.className = 'bg-brand/20 text-brand border border-brand text-sm font-semibold px-5 py-2.5 rounded-lg transition';
+      authBtn.onclick = async () => { await _supabase.auth.signOut(); window.location.href = 'index.html'; };
+
+      if (!profile || profile.role !== 'producer') {
+        isProducer = false;
+        showUploadGate('Producers Only', 'You are logged in as an Artist. Uploading beats is restricted to Producer accounts — please log in using a Producer account to continue.', true);
+        return;
+      }
+
+      isProducer = true;
+      document.getElementById('uploadGate').classList.add('hidden');
+      document.getElementById('uploadFormCard').classList.remove('hidden');
+    }
+
+    document.getElementById('coverFile')?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      const wrap = document.getElementById('coverPreviewWrap');
+      const img = document.getElementById('coverPreview');
+      if (!file || !wrap || !img) return;
+      img.src = URL.createObjectURL(file);
+      wrap.classList.remove('hidden');
+    });
+
+    async function handleUpload(e) {
+      e.preventDefault();
+
+      if (!currentUser || !isProducer) {
+        const goLogin = confirm('You need to be logged in using a Producer account to upload and sell beats.\n\nWould you like to log in with a Producer account now?');
+        if (goLogin) goProducerLogin();
+        return;
+      }
+
+      const { data: profile } = await _supabase.from('profiles').select('role').eq('id', currentUser.id).maybeSingle();
+      if (!profile || profile.role !== 'producer') {
+        const goLogin = confirm('Your account is not a Producer account. Please log in using a Producer account to upload beats.\n\nGo to login now?');
+        if (goLogin) goProducerLogin();
+        return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      const msg = document.getElementById('msg');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Uploading...';
+      msg.textContent = '';
+
+      try {
+        const coverFile = document.getElementById('coverFile').files[0];
+        const mp3File = document.getElementById('mp3File').files[0];
+        const wavFile = document.getElementById('wavFile').files[0];
+        const stemsFile = document.getElementById('stemsFile').files[0];
+
+        if (!coverFile) throw new Error('Please choose a beat thumbnail / cover image.');
+        if (!mp3File) throw new Error('Please choose the MP3 file.');
+        if (!wavFile) throw new Error('Please choose the WAV file.');
+        if (!stemsFile) throw new Error('Please choose the Stems ZIP file.');
+
+        const uid = currentUser.id;
+        const stamp = Date.now();
+
+        // 1) Cover
+        const coverPath = `${uid}/cover-${stamp}-${coverFile.name.replace(/\s+/g, '_')}`;
+        const { error: cErr } = await _supabase.storage.from('beats').upload(coverPath, coverFile);
+        if (cErr) throw cErr;
+        const coverUrl = _supabase.storage.from('beats').getPublicUrl(coverPath).data.publicUrl;
+
+        // 2) MP3
+        const mp3Path = `${uid}/mp3-${stamp}-${mp3File.name.replace(/\s+/g, '_')}`;
+        const { error: mErr } = await _supabase.storage.from('beats').upload(mp3Path, mp3File);
+        if (mErr) throw mErr;
+        const mp3Url = _supabase.storage.from('beats').getPublicUrl(mp3Path).data.publicUrl;
+
+        // 3) WAV
+        const wavPath = `${uid}/wav-${stamp}-${wavFile.name.replace(/\s+/g, '_')}`;
+        const { error: wErr } = await _supabase.storage.from('beats').upload(wavPath, wavFile);
+        if (wErr) throw wErr;
+        const wavUrl = _supabase.storage.from('beats').getPublicUrl(wavPath).data.publicUrl;
+
+        // 4) Stems
+        const stemsPath = `${uid}/stems-${stamp}-${stemsFile.name.replace(/\s+/g, '_')}`;
+        const { error: sErr } = await _supabase.storage.from('beats').upload(stemsPath, stemsFile);
+        if (sErr) throw sErr;
+        const stemsUrl = _supabase.storage.from('beats').getPublicUrl(stemsPath).data.publicUrl;
+
+        // 5) Insert beat row
+        const { error: insErr } = await _supabase.from('beats').insert([{
+          title: document.getElementById('title').value.trim(),
+          price_lease: parseFloat(document.getElementById('priceLease').value),
+          price_exclusive: parseFloat(document.getElementById('priceExclusive').value),
+          bpm: parseInt(document.getElementById('bpm').value, 10) || null,
+          key: document.getElementById('key').value.trim() || null,
+          genre: document.getElementById('genre').value,
+          cover_url: coverUrl,
+          preview_url: mp3Url, // used for streaming preview in browse
+          mp3_url: mp3Url,
+          wav_url: wavUrl,
+          stems_url: stemsUrl,
+          producer_id: uid
+        }]);
+
+        if (insErr) throw insErr;
+
+        msg.textContent = 'Beat published!';
+        msg.className = 'text-center text-sm font-bold text-brand';
+        setTimeout(() => { window.location.href = 'dashboard.html'; }, 1000);
+      } catch (err) {
+        msg.textContent = err.message || 'Upload failed.';
+        msg.className = 'text-center text-sm font-bold text-red-500';
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-upload"></i> Publish Beat';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', checkProducerAccess);
+  </script>
+</body>
+</html>

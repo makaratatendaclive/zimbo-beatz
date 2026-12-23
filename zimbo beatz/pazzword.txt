@@ -1,0 +1,7 @@
+db pazzword : 8d7CC5ItYplTPO9A
+
+Zuperbace URL :https://wesobppczqifjwerafkp.supabase.co/rest/v1/
+anon key : sb_publishable_LgnYY3mZjB1QcF5RP3a1oQ_-4TcyfI7
+
+paynow 
+Integration ID	:29002

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Favorites - Zimbo Beatz</title>
+  <script>if (localStorage.theme === 'light') document.documentElement.classList.remove('dark'); else document.documentElement.classList.add('dark');</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode:'class', theme:{ extend:{ fontFamily:{sans:['Inter','sans-serif']}, colors:{ brand:{ DEFAULT:'#10B981', hover:'#059669' } } } } }</script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style id="zb-ambient-texture">
+  html { background: #ffffff; }
+  html.dark { background: #050B08; }
+  body { background: transparent !important; position: relative; }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background:
+      radial-gradient(1100px 700px at 8% -15%, rgba(16,185,129,.28), transparent 62%),
+      radial-gradient(900px 600px at 95% 0%, rgba(52,211,153,.22), transparent 60%),
+      radial-gradient(900px 700px at 50% 115%, rgba(5,150,105,.20), transparent 65%),
+      linear-gradient(180deg, #ecfdf5 0%, #ffffff 58%);
+  }
+
+  .dark body::before {
+    background:
+      radial-gradient(1100px 700px at 8% -15%, rgba(16,185,129,.36), transparent 62%),
+      radial-gradient(900px 600px at 95% 0%, rgba(52,211,153,.22), transparent 60%),
+      radial-gradient(900px 700px at 50% 115%, rgba(6,95,70,.38), transparent 65%),
+      linear-gradient(180deg, #06130E 0%, #040A07 55%, #0A0F0D 100%);
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: .16;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  }
+
+  main, section[class*="bg-white"], section[class*="bg-[#0A0F0D]"] { background-color: transparent !important; }
+  nav { background-color: rgba(255,255,255,.72) !important; }
+  .dark nav { background-color: rgba(6,19,14,.70) !important; }
+  footer { background-color: rgba(255,255,255,.55) !important; backdrop-filter: blur(12px); }
+  .dark footer { background-color: rgba(5,11,8,.60) !important; }
+</style>
+<body class="min-h-screen">
+
+  <nav class="sticky top-0 z-50 bg-white/80 dark:bg-[#0A0F0D]/80 backdrop-blur-md border-b border-gray-200 dark:border-white/5">
+    <div class="max-w-7xl mx-auto px-4 h-20 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-2 font-bold text-xl text-gray-900 dark:text-white">
+        <img src="img/zimbologo.png" class="h-9 w-auto" onerror="this.style.display='none'"> ZimboBeatz
+      </a>
+      <div class="flex items-center gap-4 text-sm font-medium">
+        <a href="browse.html" class="text-gray-500 hover:text-brand"><i class="fa-solid fa-music mr-1"></i> Browse</a>
+        <a href="my-playlist.html" class="text-brand"><i class="fa-solid fa-heart mr-1"></i> Favorites</a>
+        <a href="my-purchases.html" class="text-gray-500 hover:text-brand"><i class="fa-solid fa-bag-shopping mr-1"></i> Purchases</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-5xl mx-auto px-4 py-12">
+    <h1 class="text-3xl font-extrabold text-gray-900 dark:text-white mb-2"><i class="fa-solid fa-heart text-brand mr-2"></i>Saved Favorites</h1>
+    <p class="text-gray-500 mb-8">Beats you bookmarked for later.</p>
+    <div id="list" class="space-y-4">
+      <p class="text-gray-500 animate-pulse">Loading...</p>
+    </div>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://wesobppczqifjwerafkp.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_LgnYY3mZjB1QcF5RP3a1oQ_-4TcyfI7";
+    const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    async function load() {
+      const el = document.getElementById('list');
+      const { data: { user } } = await _supabase.auth.getUser();
+      if (!user) { location.href = 'index.html?login=1'; return; }
+
+      const { data: pl } = await _supabase.from('playlists').select('id').eq('user_id', user.id).eq('name', 'My Favorites').maybeSingle();
+      if (!pl) { el.innerHTML = `<p class="text-gray-500">No favorites yet. <a href="browse.html" class="text-brand underline">Browse beats</a>.</p>`; return; }
+
+      const { data: rows } = await _supabase.from('playlist_beats').select('beat_id, beats(id, title, price_lease, price_exclusive)').eq('playlist_id', pl.id);
+      if (!rows || !rows.length) { el.innerHTML = `<p class="text-gray-500">No favorites yet.</p>`; return; }
+
+      el.innerHTML = rows.map(r => {
+        const b = r.beats;
+        if (!b) return '';
+        return `
+          <div class="bg-gray-50 dark:bg-[#111A16] border border-gray-200 dark:border-white/5 rounded-2xl p-5 flex justify-between items-center gap-4">
+            <div>
+              <h3 class="font-bold text-lg text-gray-900 dark:text-white">${b.title}</h3>
+              <p class="text-sm text-gray-500">Lease $${parseFloat(b.price_lease || 0).toFixed(2)} • Exclusive $${parseFloat(b.price_exclusive || 0).toFixed(2)}</p>
+            </div>
+            <a href="checkout.html?type=beat&id=${b.id}&license=lease" class="bg-brand text-black font-bold px-4 py-2 rounded-lg text-sm">
+              <i class="fa-solid fa-cart-shopping mr-1"></i> Buy
+            </a>
+          </div>`;
+      }).join('');
+    }
+    document.addEventListener('DOMContentLoaded', load);
+  </script>
+</body>
+</html>

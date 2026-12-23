@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upload Sound Kit - Zimbo Beatz</title>
+  
+  <script>
+    if (localStorage.theme === 'light') { document.documentElement.classList.remove('dark'); } else { document.documentElement.classList.add('dark'); }
+  </script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: { brand: { DEFAULT: '#10B981', hover: '#059669' } }
+        }
+      }
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+  <style>
+    body { background-color: #ffffff; color: #0f172a; font-family: 'Inter', sans-serif; transition: background-color 0.3s, color 0.3s; }
+    .dark body { background-color: #0A0F0D; color: #ffffff; }
+  </style>
+</head>
+<body class="antialiased selection:bg-brand selection:text-white">
+
+  <!-- NAVBAR -->
+  <nav class="sticky top-0 z-50 bg-white/80 dark:bg-[#0A0F0D]/80 backdrop-blur-md border-b border-gray-200 dark:border-white/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-20">
+      <a href="index.html" class="flex items-center">
+        <img src="img/zimbologo.png" class="h-10 w-auto" onerror="this.style.display='none'">
+        <span class="text-xl font-bold dark:text-white ml-2">ZimboBeatz</span>
+      </a>
+      <div class="flex items-center gap-4">
+        <a href="dashboard.html" class="bg-gray-900 dark:bg-white text-white dark:text-black px-5 py-2 rounded-lg font-bold text-sm">Dashboard</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="relative max-w-3xl mx-auto px-4 py-16 min-h-screen">
+    <div class="text-center mb-10">
+      <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight text-gray-900 dark:text-white mb-4">Upload Sound Kit</h1>
+      <p class="text-gray-500 dark:text-gray-400 text-lg">Sell Loopkits, Drumkits, or Preset Banks.</p>
+    </div>
+
+    <div class="bg-gray-50 dark:bg-[#111A16] p-8 md:p-10 rounded-3xl border border-gray-200 dark:border-white/5 shadow-xl dark:shadow-2xl">
+      <form id="kitForm" onsubmit="handleUpload(event)" class="space-y-6">
+        
+        <!-- File Uploads -->
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">Kit ZIP File (Required)</label>
+            <div class="w-full bg-white dark:bg-[#0A0F0D] border border-dashed border-gray-300 dark:border-white/20 rounded-xl p-6 text-center hover:border-brand transition cursor-pointer relative">
+              <span id="zipName" class="text-gray-500 dark:text-gray-400 block font-medium text-sm">📁 Click to select ZIP</span>
+              <input type="file" id="zipFile" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept=".zip" required onchange="document.getElementById('zipName').textContent = '✅ ' + this.files[0].name">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">Cover Art (JPG/PNG)</label>
+              <div class="w-full bg-white dark:bg-[#0A0F0D] border border-dashed border-gray-300 dark:border-white/20 rounded-xl p-6 text-center hover:border-brand transition cursor-pointer relative">
+                <span id="coverName" class="text-gray-500 dark:text-gray-400 block font-medium text-sm">📁 Select Cover</span>
+                <input type="file" id="coverFile" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept="image/*" required onchange="document.getElementById('coverName').textContent = '✅ ' + this.files[0].name">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">Audio Preview (MP3)</label>
+              <div class="w-full bg-white dark:bg-[#0A0F0D] border border-dashed border-gray-300 dark:border-white/20 rounded-xl p-6 text-center hover:border-brand transition cursor-pointer relative">
+                <span id="previewName" class="text-gray-500 dark:text-gray-400 block font-medium text-sm">📁 Select MP3</span>
+                <input type="file" id="previewFile" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept=".mp3" onchange="document.getElementById('previewName').textContent = '✅ ' + this.files[0].name">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kit Details -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">Kit Title *</label>
+            <input type="text" id="kitTitle" placeholder="e.g. Dark Trap Essentials Vol 1" required class="w-full bg-white dark:bg-[#0A0F0D] border border-gray-300 dark:border-white/10 rounded-lg p-3 text-gray-900 dark:text-white focus:outline-none focus:border-brand">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">Kit Type</label>
+            <select id="kitType" class="w-full bg-white dark:bg-[#0A0F0D] border border-gray-300 dark:border-white/10 rounded-lg p-3 text-gray-900 dark:text-white focus:outline-none focus:border-brand">
+              <option value="loopkit">Loop Kit</option>
+              <option value="drumkit">Drum Kit</option>
+              <option value="preset_bank">Preset Bank</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div>
+            <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">Price ($) *</label>
+            <input type="number" step="0.01" id="kitPrice" placeholder="19.99" required class="w-full bg-white dark:bg-[#0A0F0D] border border-gray-300 dark:border-white/10 rounded-lg p-3 text-gray-900 dark:text-white focus:outline-none focus:border-brand">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">Genre</label>
+            <input type="text" id="kitGenre" placeholder="Trap" class="w-full bg-white dark:bg-[#0A0F0D] border border-gray-300 dark:border-white/10 rounded-lg p-3 text-gray-900 dark:text-white focus:outline-none focus:border-brand">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">Collaborator Email (Optional)</label>
+            <input type="email" id="collabEmail" placeholder="partner@email.com" class="w-full bg-white dark:bg-[#0A0F0D] border border-gray-300 dark:border-white/10 rounded-lg p-3 text-gray-900 dark:text-white focus:outline-none focus:border-brand">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">Description</label>
+          <textarea id="kitDescription" rows="3" placeholder="What's inside? (e.g. 20 Loops, 10 One-Shots, 5 MIDI files)" class="w-full bg-white dark:bg-[#0A0F0D] border border-gray-300 dark:border-white/10 rounded-lg p-3 text-gray-900 dark:text-white focus:outline-none focus:border-brand"></textarea>
+        </div>
+
+        <button type="submit" id="submitBtn" class="w-full bg-brand text-black font-bold py-4 rounded-xl hover:bg-brand-hover transition text-lg mt-6">
+          🚀 Publish Sound Kit
+        </button>
+        <div id="status" class="text-center text-sm font-bold h-6 mt-2"></div>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    const SUPABASE_URL = "https://wesobppczqifjwerafkp.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_LgnYY3mZjB1QcF5RP3a1oQ_-4TcyfI7";
+    const { createClient } = supabase;
+    const _supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    async function handleUpload(e) {
+      e.preventDefault();
+      const statusEl = document.getElementById('status');
+      const submitBtn = document.getElementById('submitBtn');
+      
+      const zipFile = document.getElementById('zipFile').files[0];
+      const coverFile = document.getElementById('coverFile').files[0];
+      const previewFile = document.getElementById('previewFile').files[0];
+      const title = document.getElementById('kitTitle').value.trim();
+      const price = parseFloat(document.getElementById('kitPrice').value);
+      const collabEmail = document.getElementById('collabEmail').value.trim();
+
+      if (!zipFile || !coverFile || !title || !price) {
+        statusEl.textContent = '❌ Please fill in all required fields.';
+        statusEl.style.color = '#EF4444';
+        return;
+      }
+
+      const { data: { user } } = await _supabase.auth.getUser();
+      if (!user) return window.location.href = 'index.html';
+
+      statusEl.textContent = '⏳ Uploading files...';
+      statusEl.style.color = '#10B981';
+      submitBtn.disabled = true;
+
+      try {
+        // 1. Upload ZIP
+        const zipPath = `${user.id}/kits/${Date.now()}_${zipFile.name}`;
+        await _supabase.storage.from('beats').upload(zipPath, zipFile);
+        const zipUrl = _supabase.storage.from('beats').getPublicUrl(zipPath).data.publicUrl;
+
+        // 2. Upload Cover
+        const coverPath = `${user.id}/covers/${Date.now()}_${coverFile.name}`;
+        await _supabase.storage.from('beats').upload(coverPath, coverFile);
+        const coverUrl = _supabase.storage.from('beats').getPublicUrl(coverPath).data.publicUrl;
+
+        // 3. Upload Preview (Optional)
+        let previewUrl = null;
+        if (previewFile) {
+          const previewPath = `${user.id}/previews/${Date.now()}_${previewFile.name}`;
+          await _supabase.storage.from('beats').upload(previewPath, previewFile);
+          previewUrl = _supabase.storage.from('beats').getPublicUrl(previewPath).data.publicUrl;
+        }
+
+        // 4. Handle Collaborator (Find their ID by email)
+        let collabIds = [];
+        if (collabEmail) {
+          const { data: collabProfile } = await _supabase.from('profiles').select('id').eq('email', collabEmail).single();
+          if (collabProfile) collabIds.push(collabProfile.id);
+        }
+
+        // 5. Insert to Database
+        const { error } = await _supabase.from('sound_kits').insert({
+          producer_id: user.id,
+          collaborator_ids: collabIds,
+          title: title,
+          description: document.getElementById('kitDescription').value,
+          price: price,
+          genre: document.getElementById('kitGenre').value,
+          kit_type: document.getElementById('kitType').value,
+          cover_url: coverUrl,
+          zip_url: zipUrl,
+          preview_url: previewUrl
+        });
+
+        if (error) throw error;
+
+        statusEl.textContent = '✅ Sound Kit published successfully!';
+        setTimeout(() => window.location.href = 'dashboard.html', 1500);
+
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = `❌ Error: ${err.message}`;
+        statusEl.style.color = '#EF4444';
+        submitBtn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>

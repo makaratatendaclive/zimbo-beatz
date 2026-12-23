@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Producer Dashboard - Zimbo Beatz</title>
+
+  <script>
+    if (localStorage.theme === 'light') document.documentElement.classList.remove('dark');
+    else document.documentElement.classList.add('dark');
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: { brand: { DEFAULT: '#10B981', hover: '#059669', dark: '#064E3B' } }
+        }
+      }
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    body { background-color: #ffffff; color: #0f172a; font-family: 'Inter', sans-serif; overflow-x: hidden; transition: background-color 0.3s, color 0.3s; }
+    .dark body { background-color: #0A0F0D; color: #ffffff; }
+    ::-webkit-scrollbar { width: 6px; background: #f1f5f9; }
+    .dark ::-webkit-scrollbar { background: #0A0F0D; }
+    ::-webkit-scrollbar-thumb { background: #10B981; border-radius: 10px; }
+  </style>
+
+  <!-- GREEN AMBIENT GLOW + GRAIN -->
+  <style id="zb-ambient-texture">
+    html { background: #ffffff; }
+    html.dark { background: #050B08; }
+    body { background: transparent !important; position: relative; }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background:
+        radial-gradient(1100px 700px at 8% -15%, rgba(16,185,129,.28), transparent 62%),
+        radial-gradient(900px 600px at 95% 0%, rgba(52,211,153,.22), transparent 60%),
+        radial-gradient(900px 700px at 50% 115%, rgba(5,150,105,.20), transparent 65%),
+        linear-gradient(180deg, #ecfdf5 0%, #ffffff 58%);
+    }
+
+    .dark body::before {
+      background:
+        radial-gradient(1100px 700px at 8% -15%, rgba(16,185,129,.36), transparent 62%),
+        radial-gradient(900px 600px at 95% 0%, rgba(52,211,153,.22), transparent 60%),
+        radial-gradient(900px 700px at 50% 115%, rgba(6,95,70,.38), transparent 65%),
+        linear-gradient(180deg, #06130E 0%, #040A07 55%, #0A0F0D 100%);
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .16;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+    }
+
+    main, section[class*="bg-white"], section[class*="bg-[#0A0F0D]"] { background-color: transparent !important; }
+    nav { background-color: rgba(255,255,255,.72) !important; }
+    .dark nav { background-color: rgba(6,19,14,.70) !important; }
+  </style>
+</head>
+<body class="antialiased selection:bg-brand selection:text-white">
+
+  <!-- NAVBAR -->
+  <nav class="sticky top-0 z-50 backdrop-blur-md border-b border-gray-200 dark:border-white/5 transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-20">
+      <a href="index.html" class="flex items-center gap-2">
+        <img src="img/zimbologo.png" alt="Zimbo Beatz Logo" class="h-10 w-auto object-contain" onerror="this.style.display='none'">
+        <span class="text-xl font-bold tracking-tight text-gray-900 dark:text-white">ZimboBeatz</span>
+      </a>
+
+      <div class="hidden md:flex items-center space-x-6 text-sm font-medium">
+        <a href="browse.html" class="text-gray-500 dark:text-gray-400 hover:text-brand transition"><i class="fa-solid fa-music mr-1"></i> Browse</a>
+        <a href="my-playlist.html" class="text-gray-500 dark:text-gray-400 hover:text-brand transition"><i class="fa-solid fa-heart mr-1"></i> Favorites</a>
+        <a href="producers.html" class="text-gray-500 dark:text-gray-400 hover:text-brand transition"><i class="fa-solid fa-users mr-1"></i> Producers</a>
+        <a href="upload.html" class="text-gray-500 dark:text-gray-400 hover:text-brand transition"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> Sell</a>
+        <a href="dashboard.html" class="text-brand"><i class="fa-solid fa-chart-line mr-1"></i> Dashboard</a>
+        <a href="my-purchases.html" class="text-gray-500 dark:text-gray-400 hover:text-brand transition"><i class="fa-solid fa-bag-shopping mr-1"></i> Purchases</a>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button onclick="toggleTheme()" class="w-10 h-10 rounded-full border border-gray-300 dark:border-white/10 flex items-center justify-center text-gray-500 hover:bg-gray-100 dark:hover:bg-white/5 transition" title="Toggle Theme">
+          <i class="hidden dark:inline fa-solid fa-sun"></i>
+          <i class="inline dark:hidden fa-solid fa-moon"></i>
+        </button>
+        <button id="authButton" class="bg-gray-900 text-white dark:bg-white dark:text-black text-sm font-semibold px-6 py-2.5 rounded-lg hover:bg-gray-800 dark:hover:bg-gray-100 transition">Login</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 min-h-screen">
+
+    <!-- ===== PRODUCER ACCESS GATE ===== -->
+    <div id="producerGate" class="hidden max-w-lg mx-auto mt-10">
+      <div class="bg-gray-50/90 dark:bg-[#111A16]/90 backdrop-blur-xl border border-gray-200 dark:border-white/10 rounded-3xl p-8 text-center shadow-xl">
+        <div id="gateIcon" class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-brand/10 border border-brand/20 flex items-center justify-center text-brand text-3xl">
+          <i class="fa-solid fa-lock"></i>
+        </div>
+        <h2 id="gateTitle" class="text-2xl font-extrabold text-gray-900 dark:text-white mb-2">Producer Account Required</h2>
+        <p id="gateMessage" class="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
+          The Producer Dashboard is only accessible to logged-in Producer accounts.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+          <button id="gateLoginBtn" onclick="goProducerLogin()" class="bg-brand text-black font-bold px-6 py-3 rounded-xl hover:bg-brand-hover transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-right-to-bracket"></i> Login with Producer Account
+          </button>
+          <a href="browse.html" class="bg-gray-200 dark:bg-white/5 text-gray-900 dark:text-white font-bold px-6 py-3 rounded-xl hover:bg-gray-300 dark:hover:bg-white/10 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-music"></i> Browse Beats
+          </a>
+        </div>
+        <button id="gateSwitchBtn" onclick="switchProducerAccount()" class="hidden mt-4 text-xs font-semibold text-brand hover:underline">
+          <i class="fa-solid fa-rotate mr-1"></i> Sign out & switch to a Producer account
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== DASHBOARD CONTENT (hidden until producer verified) ===== -->
+    <div id="dashboardContent" class="hidden">
+
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4">
+        <div>
+          <h1 class="text-3xl md:text-4xl font-extrabold text-gray-900 dark:text-white flex items-center gap-2">
+            Producer Dashboard <span id="headerVerified" class="hidden"></span>
+          </h1>
+          <p class="text-gray-500 dark:text-gray-400 mt-1">Manage your beats and track your sales.</p>
+        </div>
+        <a href="upload.html" class="bg-brand text-black font-bold px-6 py-3 rounded-xl hover:bg-brand-hover transition flex items-center gap-2">
+          <i class="fa-solid fa-plus"></i> Upload New Beat
+        </a>
+      </div>
+
+      <!-- STATS -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+        <div class="bg-gray-50/85 dark:bg-[#111A16]/85 border border-gray-200 dark:border-white/5 rounded-2xl p-6">
+          <p class="text-sm text-gray-500 dark:text-gray-400 mb-1"><i class="fa-solid fa-music mr-1"></i> Total Beats</p>
+          <p class="text-4xl font-bold text-gray-900 dark:text-white" id="totalBeats">0</p>
+        </div>
+        <div class="bg-gray-50/85 dark:bg-[#111A16]/85 border border-gray-200 dark:border-white/5 rounded-2xl p-6">
+          <p class="text-sm text-gray-500 dark:text-gray-400 mb-1"><i class="fa-solid fa-cart-shopping mr-1"></i> Total Sales</p>
+          <p class="text-4xl font-bold text-gray-900 dark:text-white" id="totalSales">0</p>
+        </div>
+        <div class="bg-gray-50/85 dark:bg-[#111A16]/85 border border-gray-200 dark:border-white/5 rounded-2xl p-6">
+          <p class="text-sm text-gray-500 dark:text-gray-400 mb-1"><i class="fa-solid fa-sack-dollar mr-1"></i> Total Revenue</p>
+          <p class="text-4xl font-bold text-brand" id="totalRevenue">$0.00</p>
+        </div>
+      </div>
+
+      <!-- COLLAB REQUESTS -->
+      <div id="collabSection" class="hidden mb-10">
+        <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-user-group text-brand"></i> Collaboration Requests
+          <span id="collabCount" class="bg-brand/20 text-brand text-xs px-2 py-1 rounded-full">0</span>
+        </h2>
+        <div id="collabList" class="space-y-3"></div>
+      </div>
+
+      <!-- VERIFIED BADGE -->
+      <div class="bg-gradient-to-r from-blue-50 to-white dark:from-[#111A16] dark:to-[#0A0F0D] border border-blue-500/30 rounded-3xl p-8 mb-6">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
+          <div class="max-w-2xl">
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2 mb-2">
+              <i class="fa-solid fa-circle-check text-blue-500"></i> Get Verified
+              <span class="text-xs font-mono text-blue-500 border border-blue-500/30 rounded-full px-3 py-1 bg-blue-500/10">$2 / month</span>
+            </h2>
+            <p class="text-gray-600 dark:text-gray-300">Get a blue verified tick on your profile, beats, and sound kits.</p>
+          </div>
+          <div class="flex flex-col items-center min-w-[180px] w-full md:w-auto">
+            <div id="verifiedStatus" class="text-sm font-bold mb-3 text-gray-500">Loading...</div>
+            <button id="verifiedBtn" class="w-full bg-blue-500 text-white font-bold py-3 px-8 rounded-xl hover:bg-blue-600 transition">Get Verified</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LICENSE GENERATOR SUBSCRIPTION -->
+      <div class="bg-gradient-to-r from-gray-50 to-white dark:from-[#111A16] dark:to-[#0A0F0D] border border-brand/30 rounded-3xl p-8 mb-10">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
+          <div class="max-w-2xl">
+            <h2 class="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2 mb-2">
+              <i class="fa-solid fa-rocket text-brand"></i> Market Your Beats
+              <span class="text-xs font-mono text-brand border border-brand/30 rounded-full px-3 py-1 bg-brand/10">$2.50 / month</span>
+            </h2>
+            <p class="text-gray-600 dark:text-gray-300">Unlocks the License Generator and genre-matched email blasts.</p>
+          </div>
+          <div class="flex flex-col items-center min-w-[180px] w-full md:w-auto">
+            <div id="planStatus" class="text-sm font-bold mb-3 text-gray-500">Loading...</div>
+            <button id="subscribeBtn" class="w-full bg-brand text-black font-bold py-3 px-8 rounded-xl hover:bg-brand-hover transition">Subscribe Now</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOOLS -->
+      <div class="mb-10 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-gray-50/85 dark:bg-[#111A16]/85 border border-gray-200 dark:border-white/5 p-6 rounded-2xl">
+          <div class="w-12 h-12 bg-brand/10 rounded-xl flex items-center justify-center text-brand mb-4 text-xl"><i class="fa-solid fa-file-signature"></i></div>
+          <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Contract + License Gen</h3>
+          <p class="text-sm text-gray-500 mb-4">Auto-generate local lease contracts for your buyers.</p>
+          <a href="license-generator.html" class="text-brand text-sm font-bold hover:underline flex items-center gap-1">Open Generator <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+        <div class="bg-gray-50/85 dark:bg-[#111A16]/85 border border-gray-200 dark:border-white/5 p-6 rounded-2xl">
+          <div class="w-12 h-12 bg-brand/10 rounded-xl flex items-center justify-center text-brand mb-4 text-xl"><i class="fa-solid fa-handshake"></i></div>
+          <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-2">Mentorship & Matching</h3>
+          <p class="text-sm text-gray-500 mb-4">Get matched with top artists looking for your style.</p>
+          <a href="producers.html" class="text-brand text-sm font-bold hover:underline flex items-center gap-1">View Producers <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+      </div>
+
+      <!-- BEATS LIST -->
+      <div class="bg-gray-50/85 dark:bg-[#111A16]/85 border border-gray-200 dark:border-white/5 rounded-3xl p-6">
+        <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6">Your Uploaded Beats</h2>
+        <div id="beatList" class="space-y-3">
+          <div class="text-gray-500 text-center py-10 animate-pulse">Loading your beats...</div>
+        </div>
+      </div>
+
+      <div id="statusMessage" class="mt-6 text-brand font-medium text-sm text-center h-6"></div>
+    </div>
+
+  </main>
+
+  <!-- SUBSCRIBE MODAL -->
+  <div id="subscribeModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-[999] hidden">
+    <div class="bg-white dark:bg-[#111A16] border border-gray-200 dark:border-white/10 p-8 rounded-3xl max-w-md w-full relative">
+      <button onclick="closeSubModal()" class="absolute top-4 right-4 text-gray-500 text-2xl"><i class="fa-solid fa-xmark"></i></button>
+      <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-2 text-center">Subscribe to Pro</h2>
+      <div class="bg-gray-100 dark:bg-[#0A0F0D] p-4 rounded-xl text-center mb-4 border border-brand/30">
+        <code class="text-brand font-bold text-lg">*153*1*1*0789855835*2.50#</code>
+      </div>
+      <input type="tel" id="subEcocash" placeholder="EcoCash Number (077...)" class="w-full bg-gray-50 dark:bg-[#0A0F0D] border border-gray-300 dark:border-white/10 rounded-xl p-3 mb-3 text-gray-900 dark:text-white">
+      <input type="text" id="subTxnId" placeholder="Transaction ID" class="w-full bg-gray-50 dark:bg-[#0A0F0D] border border-gray-300 dark:border-white/10 rounded-xl p-3 mb-4 text-gray-900 dark:text-white">
+      <button id="subSubmitBtn" onclick="submitSubscription()" class="w-full bg-brand text-black font-bold py-3 rounded-xl">Submit Payment</button>
+      <p id="subError" class="text-red-500 text-xs text-center mt-3 h-4"></p>
+    </div>
+  </div>
+
+  <!-- VERIFIED MODAL -->
+  <div id="verifiedModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-[999] hidden">
+    <div class="bg-white dark:bg-[#111A16] border border-gray-200 dark:border-white/10 p-8 rounded-3xl max-w-md w-full relative">
+      <button onclick="closeVerifiedModal()" class="absolute top-4 right-4 text-gray-500 text-2xl"><i class="fa-solid fa-xmark"></i></button>
+      <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-2 text-center">Get Verified ($2)</h2>
+      <div class="bg-gray-100 dark:bg-[#0A0F0D] p-4 rounded-xl text-center mb-4 border border-blue-500/30">
+        <code class="text-blue-500 font-bold text-lg">*153*1*1*0789855835*2.00#</code>
+      </div>
+      <input type="tel" id="verEcocash" placeholder="EcoCash Number" class="w-full bg-gray-50 dark:bg-[#0A0F0D] border border-gray-300 dark:border-white/10 rounded-xl p-3 mb-3 text-gray-900 dark:text-white">
+      <input type="text" id="verTxnId" placeholder="Transaction ID" class="w-full bg-gray-50 dark:bg-[#0A0F0D] border border-gray-300 dark:border-white/10 rounded-xl p-3 mb-4 text-gray-900 dark:text-white">
+      <button id="verSubmitBtn" onclick="submitVerified()" class="w-full bg-blue-500 text-white font-bold py-3 rounded-xl">Submit Payment</button>
+      <p id="verError" class="text-red-500 text-xs text-center mt-3 h-4"></p>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://wesobppczqifjwerafkp.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_LgnYY3mZjB1QcF5RP3a1oQ_-4TcyfI7";
+    const { createClient } = supabase;
+    const _supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let currentUserId = null, currentProfile = null;
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      if (html.classList.contains('dark')) { html.classList.remove('dark'); localStorage.theme = 'light'; }
+      else { html.classList.add('dark'); localStorage.theme = 'dark'; }
+    }
+
+    function goProducerLogin() {
+      // Force logout if already logged in as non-producer before redirecting to login
+      _supabase.auth.signOut().finally(() => {
+        window.location.href = 'index.html?login=1&role=producer';
+      });
+    }
+
+    async function switchProducerAccount() {
+      await _supabase.auth.signOut();
+      window.location.href = 'index.html?login=1&role=producer';
+    }
+
+    function showGate({ title, message, showSwitch = false }) {
+      document.getElementById('dashboardContent').classList.add('hidden');
+      const gate = document.getElementById('producerGate');
+      gate.classList.remove('hidden');
+      document.getElementById('gateTitle').textContent = title;
+      document.getElementById('gateMessage').textContent = message;
+      document.getElementById('gateSwitchBtn').classList.toggle('hidden', !showSwitch);
+    }
+
+    async function checkSessionAndGate() {
+      const { data: { user } } = await _supabase.auth.getUser();
+      const authBtn = document.getElementById('authButton');
+
+      if (!user) {
+        authBtn.textContent = 'Login';
+        authBtn.onclick = () => window.location.href = 'index.html?login=1&role=producer';
+        showGate({
+          title: 'Producer Login Required',
+          message: 'You are not logged in. To access the Producer Dashboard, please log in using a Producer account.',
+          showSwitch: false
+        });
+        return;
+      }
+
+      const { data: profile } = await _supabase
+        .from('profiles')
+        .select('role, full_name')
+        .eq('id', user.id)
+        .maybeSingle();
+
+      // If profile missing or not producer -> block
+      if (!profile || profile.role !== 'producer') {
+        authBtn.innerHTML = `<i class="fa-solid fa-user mr-1"></i> ${profile?.full_name || user.email}`;
+        authBtn.onclick = async () => { await _supabase.auth.signOut(); window.location.href = 'index.html?login=1&role=producer'; };
+        authBtn.className = 'bg-brand/20 text-brand border border-brand text-sm font-semibold px-5 py-2.5 rounded-lg transition';
+
+        showGate({
+          title: 'Producers Only',
+          message: 'This dashboard can only be accessed by Producer accounts. You are currently logged in as an Artist. Please log in using a Producer account.',
+          showSwitch: true
+        });
+        return;
+      }
+
+      // Verified producer -> show dashboard
+      currentUserId = user.id;
+      authBtn.innerHTML = `<i class="fa-solid fa-user mr-1"></i> ${profile.full_name || user.email}`;
+      authBtn.onclick = async () => { await _supabase.auth.signOut(); window.location.href = 'index.html'; };
+      authBtn.className = 'bg-brand/20 text-brand border border-brand text-sm font-semibold px-5 py-2.5 rounded-lg transition';
+
+      document.getElementById('producerGate').classList.add('hidden');
+      document.getElementById('dashboardContent').classList.remove('hidden');
+
+      await loadDashboard();
+      loadCollabRequests();
+    }
+
+    async function loadCollabRequests() {
+      if (!currentUserId) return;
+      const { data: collabs } = await _supabase.from('collaborations')
+        .select('*, profiles!owner_id(full_name, username)')
+        .eq('collaborator_id', currentUserId)
+        .eq('status', 'pending');
+
+      const section = document.getElementById('collabSection');
+      if (!collabs || !collabs.length) { section.classList.add('hidden'); return; }
+
+      section.classList.remove('hidden');
+      document.getElementById('collabCount').textContent = collabs.length;
+      document.getElementById('collabList').innerHTML = collabs.map(c => `
+        <div class="bg-gray-50/85 dark:bg-[#111A16]/85 border border-gray-200 dark:border-white/10 rounded-2xl p-4 flex justify-between items-center gap-4">
+          <div>
+            <p class="font-bold text-sm text-gray-900 dark:text-white">${c.profiles?.full_name || 'Producer'} wants to collaborate</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="acceptCollab('${c.id}')" class="bg-brand text-black font-bold px-4 py-1.5 rounded-lg text-sm">Accept</button>
+            <button onclick="declineCollab('${c.id}')" class="bg-gray-200 dark:bg-white/10 px-4 py-1.5 rounded-lg text-sm">Decline</button>
+          </div>
+        </div>`).join('');
+    }
+
+    async function acceptCollab(id) {
+      const { error } = await _supabase.rpc('accept_collaboration', { collab_id: id });
+      if (error) return alert(error.message);
+      loadCollabRequests();
+      loadDashboard();
+    }
+
+    async function declineCollab(id) {
+      await _supabase.from('collaborations').delete().eq('id', id);
+      loadCollabRequests();
+    }
+
+    async function loadDashboard() {
+      if (!currentUserId) return;
+      const beatListEl = document.getElementById('beatList');
+
+      const { data: profile } = await _supabase.from('profiles')
+        .select('role, full_name, subscription_status, verified_status, verified_ends_at, subscription_ends_at')
+        .eq('id', currentUserId)
+        .maybeSingle();
+
+      if (!profile || profile.role !== 'producer') {
+        showGate({
+          title: 'Producers Only',
+          message: 'This dashboard can only be accessed by Producer accounts.',
+          showSwitch: true
+        });
+        return;
+      }
+
+      currentProfile = profile;
+      document.getElementById('statusMessage').textContent = `Welcome back, ${profile.full_name || ''}!`;
+
+      const subExpired = profile.subscription_ends_at && new Date(profile.subscription_ends_at) < new Date();
+      const subStatus = subExpired ? 'inactive' : (profile.subscription_status || 'inactive');
+      updatePlanUI(subStatus);
+      updateVerifiedUI(profile.verified_status || 'inactive', profile.verified_ends_at);
+
+      const hdr = document.getElementById('headerVerified');
+      const verActive = profile.verified_status === 'active' && profile.verified_ends_at && new Date(profile.verified_ends_at) > new Date();
+      if (verActive) {
+        hdr.innerHTML = '<i class="fa-solid fa-circle-check text-blue-500"></i>';
+        hdr.classList.remove('hidden');
+      } else {
+        hdr.classList.add('hidden');
+      }
+
+      const { data: beats } = await _supabase
+        .from('beats')
+        .select('id, title, price_lease, price_exclusive, created_at')
+        .eq('producer_id', currentUserId)
+        .order('created_at', { ascending: false });
+
+      const list = beats || [];
+      document.getElementById('totalBeats').textContent = list.length;
+
+      if (!list.length) {
+        beatListEl.innerHTML = `<p class="text-gray-500 text-center py-8">No beats uploaded yet. <a href="upload.html" class="text-brand underline">Upload one</a>.</p>`;
+        return;
+      }
+
+      const ids = list.map(b => b.id);
+      const { data: purchases } = await _supabase.from('purchases').select('amount, status').in('beat_id', ids);
+      const valid = (purchases || []).filter(p => ['paid', 'completed'].includes(p.status));
+      document.getElementById('totalSales').textContent = valid.length;
+      const rev = valid.reduce((s, p) => s + (parseFloat(p.amount) || 0), 0);
+      document.getElementById('totalRevenue').textContent = `$${rev.toFixed(2)}`;
+
+      beatListEl.innerHTML = list.map(beat => `
+        <div class="bg-white/80 dark:bg-[#0A0F0D] p-4 rounded-xl border border-gray-200 dark:border-white/5 flex justify-between items-center gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-brand/10 flex items-center justify-center text-brand"><i class="fa-solid fa-music"></i></div>
+            <div>
+              <h3 class="font-bold text-gray-900 dark:text-white">${beat.title || 'Untitled'}</h3>
+              <p class="text-xs text-gray-500">Lease: $${parseFloat(beat.price_lease || 0).toFixed(2)} • Exclusive: $${parseFloat(beat.price_exclusive || 0).toFixed(2)}</p>
+            </div>
+          </div>
+          <a href="browse.html" class="text-brand text-xs font-bold hover:underline">View in Browse</a>
+        </div>`).join('');
+    }
+
+    function updatePlanUI(status) {
+      const el = document.getElementById('planStatus'), btn = document.getElementById('subscribeBtn');
+      if (status === 'active') {
+        el.innerHTML = '<span class="text-brand"><i class="fa-solid fa-check mr-1"></i>Active</span>';
+        btn.textContent = 'Cancel Plan';
+        btn.onclick = cancelPlan;
+      } else if (status === 'pending') {
+        el.innerHTML = '<span class="text-yellow-500"><i class="fa-solid fa-clock mr-1"></i>Pending Approval</span>';
+        btn.textContent = 'Awaiting Review'; btn.disabled = true;
+      } else {
+        el.innerHTML = '<span class="text-gray-500"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Inactive</span>';
+        btn.textContent = 'Subscribe Now'; btn.disabled = false;
+        btn.className = 'w-full bg-brand text-black font-bold py-3 px-8 rounded-xl hover:bg-brand-hover transition';
+        btn.onclick = openSubModal;
+      }
+    }
+
+    function openSubModal() { document.getElementById('subscribeModal').classList.remove('hidden'); }
+    function closeSubModal() { document.getElementById('subscribeModal').classList.add('hidden'); }
+
+    async function submitSubscription() {
+      const txn = document.getElementById('subTxnId').value.trim();
+      const phone = document.getElementById('subEcocash').value.trim();
+      const errEl = document.getElementById('subError');
+      if (!txn || !phone) { errEl.textContent = 'Enter EcoCash number and Transaction ID.'; return; }
+      const { error } = await _supabase.from('profiles').update({ subscription_status: 'pending', subscription_txn: txn, ecocash_number: phone }).eq('id', currentUserId);
+      if (error) { errEl.textContent = error.message; return; }
+      closeSubModal(); updatePlanUI('pending');
+      document.getElementById('statusMessage').textContent = 'Subscription submitted! Awaiting admin approval.';
+    }
+
+    async function cancelPlan() {
+      await _supabase.from('profiles').update({ subscription_status: 'inactive' }).eq('id', currentUserId);
+      updatePlanUI('inactive');
+      document.getElementById('statusMessage').textContent = 'Plan canceled.';
+    }
+
+    function updateVerifiedUI(status, endsAt) {
+      const el = document.getElementById('verifiedStatus'), btn = document.getElementById('verifiedBtn');
+      const active = status === 'active' && endsAt && new Date(endsAt) > new Date();
+      if (active) {
+        el.innerHTML = `<span class="text-blue-500"><i class="fa-solid fa-check mr-1"></i>Until ${new Date(endsAt).toLocaleDateString()}</span>`;
+        btn.textContent = 'Renew ($2)'; btn.disabled = false; btn.onclick = openVerifiedModal;
+      } else if (status === 'pending') {
+        el.innerHTML = '<span class="text-yellow-500"><i class="fa-solid fa-clock mr-1"></i>Awaiting Approval</span>';
+        btn.textContent = 'Under Review'; btn.disabled = true;
+      } else {
+        el.innerHTML = '<span class="text-gray-500">Not Verified</span>';
+        btn.textContent = 'Get Verified'; btn.disabled = false; btn.onclick = openVerifiedModal;
+      }
+    }
+
+    function openVerifiedModal() { document.getElementById('verifiedModal').classList.remove('hidden'); }
+    function closeVerifiedModal() { document.getElementById('verifiedModal').classList.add('hidden'); }
+
+    async function submitVerified() {
+      const txn = document.getElementById('verTxnId').value.trim();
+      const phone = document.getElementById('verEcocash').value.trim();
+      const errEl = document.getElementById('verError');
+      if (!txn || !phone) { errEl.textContent = 'Enter EcoCash number and Transaction ID.'; return; }
+      const { error } = await _supabase.from('profiles').update({ verified_status: 'pending', verified_txn: txn, ecocash_number: phone }).eq('id', currentUserId);
+      if (error) { errEl.textContent = error.message; return; }
+      closeVerifiedModal(); updateVerifiedUI('pending', null);
+      document.getElementById('statusMessage').textContent = 'Verified request submitted! Awaiting admin approval.';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      checkSessionAndGate();
+    });
+  </script>
+</body>
+</html>

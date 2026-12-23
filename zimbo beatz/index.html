@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zimbo Beatz – Make the World Listen</title>
+
+  <script>
+    if (localStorage.theme === 'light') document.documentElement.classList.remove('dark');
+    else document.documentElement.classList.add('dark');
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: { brand: { DEFAULT: '#10B981', hover: '#059669', dark: '#064E3B' } }
+        }
+      }
+    }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    body { background-color: #ffffff; color: #0f172a; font-family: 'Inter', sans-serif; overflow-x: hidden; transition: background-color 0.3s, color 0.3s; }
+    .dark body { background-color: #0A0F0D; color: #ffffff; }
+
+    .glass { background: rgba(255,255,255,0.9); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(0,0,0,0.05); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.1); transition: all 0.3s; }
+    .dark .glass { background: rgba(17,26,22,0.7); border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); }
+
+    ::-webkit-scrollbar { width: 6px; background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #10B981; border-radius: 10px; }
+    .dark ::-webkit-scrollbar { background: #0A0F0D; }
+
+    .search-container:focus-within { border-color: #10B981; box-shadow: 0 0 0 2px rgba(16,185,129,0.2); }
+
+    .perspective-container { perspective: 1200px; }
+    .interactive-card { transform-style: preserve-3d; transition: transform 0.1s ease-out; will-change: transform; }
+    .layer-deep { transform: translateZ(20px); }
+    .layer-mid { transform: translateZ(40px); }
+    .layer-high { transform: translateZ(60px); }
+
+    @keyframes float-cube-1 { 0%,100% { transform: rotate(12deg) translateY(0px) translateZ(-50px); } 50% { transform: rotate(18deg) translateY(-20px) translateZ(-50px); } }
+    @keyframes float-cube-2 { 0%,100% { transform: rotate(-6deg) translateY(0px) translateZ(-30px); } 50% { transform: rotate(-12deg) translateY(-15px) translateZ(-30px); } }
+    .cube-1 { animation: float-cube-1 6s ease-in-out infinite; }
+    .cube-2 { animation: float-cube-2 8s ease-in-out infinite reverse; }
+
+    .wave-bar { width: 3px; background-color: #cbd5e1; border-radius: 2px; transition: all 0.2s; }
+    .dark .wave-bar { background-color: #374151; }
+    .wave-bar.active { background-color: #10B981; animation: wave-bounce 1.2s ease-in-out infinite alternate; }
+    @keyframes wave-bounce { 0% { transform: scaleY(0.4); } 100% { transform: scaleY(1.2); } }
+
+    .play-btn-3d { box-shadow: 0 0 0 0 rgba(16,185,129,0.7); animation: pulse-green 2s infinite cubic-bezier(0.66,0,0,1); }
+    @keyframes pulse-green { to { box-shadow: 0 0 0 20px rgba(16,185,129,0); } }
+
+    .bg-glow { position: absolute; border-radius: 50%; filter: blur(120px); pointer-events: none; z-index: 0; }
+
+    .dark img { box-shadow: 0 0 0 1px rgba(255,255,255,0.08); }
+    .dark .testimonial-img, .dark .studio-img { box-shadow: 0 0 0 1px rgba(255,255,255,0.15), 0 20px 40px rgba(0,0,0,0.5); }
+
+    .logo-wrapper { display: inline-flex; align-items: center; padding: 6px 10px; border-radius: 10px; transition: background 0.3s ease; }
+    .dark .logo-wrapper { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.1); }
+  </style>
+
+  <!-- GREEN AMBIENT GLOW + GRAIN -->
+  <style id="zb-ambient-texture">
+    html { background: #ffffff; }
+    html.dark { background: #050B08; }
+    body { background: transparent !important; position: relative; }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background:
+        radial-gradient(1100px 700px at 8% -15%, rgba(16,185,129,.28), transparent 62%),
+        radial-gradient(900px 600px at 95% 0%, rgba(52,211,153,.22), transparent 60%),
+        radial-gradient(900px 700px at 50% 115%, rgba(5,150,105,.20), transparent 65%),
+        linear-gradient(180deg, #ecfdf5 0%, #ffffff 58%);
+    }
+
+    .dark body::before {
+      background:
+        radial-gradient(1100px 700px at 8% -15%, rgba(16,185,129,.36), transparent 62%),
+        radial-gradient(900px 600px at 95% 0%, rgba(52,211,153,.22), transparent 60%),
+        radial-gradient(900px 700px at 50% 115%, rgba(6,95,70,.38), transparent 65%),
+        linear-gradient(180deg, #06130E 0%, #040A07 55%, #0A0F0D 100%);
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      opacity: .16;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+    }
+
+    section[class*="bg-white"], section[class*="bg-[#0A0F0D]"] { background-color: transparent !important; }
+    nav { background-color: rgba(255,255,255,.72) !important; }
+    .dark nav { background-color: rgba(6,19,14,.70) !important; }
+    footer { background-color: rgba(255,255,255,.55) !important; backdrop-filter: blur(12px); }
+    .dark footer { background-color: rgba(5,11,8,.60) !important; }
+
+    @keyframes zb-marquee { 0%{transform:translateX(0);} 100%{transform:translateX(-50%);} }
+    .animate-marquee { animation: zb-marquee 30s linear infinite; }
+    @keyframes zb-slide-left { 0%{transform:translateX(0);} 100%{transform:translateX(-33.3333%);} }
+    @keyframes zb-slide-right { 0%{transform:translateX(-33.3333%);} 100%{transform:translateX(0);} }
+    .animate-slide-left { animation: zb-slide-left 40s linear infinite; }
+    .animate-slide-right { animation: zb-slide-right 40s linear infinite; }
+  </style>
+</head>
+<body class="antialiased selection:bg-brand selection:text-white">
+
+  <!-- NAVBAR -->
+  <nav class="sticky top-0 z-50 backdrop-blur-md border-b border-gray-200 dark:border-white/5 transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        <div class="flex-shrink-0 flex items-center gap-3">
+          <a href="index.html" class="flex items-center logo-wrapper">
+            <img src="img/zimbologo.png" alt="Zimbo Beatz Logo" class="h-10 w-auto object-contain" onerror="this.style.display='none'">
+            <span class="text-xl font-bold tracking-tight text-gray-900 dark:text-white ml-2 hidden sm:block">ZimboBeatz</span>
+          </a>
+        </div>
+
+        <div class="hidden md:flex items-center space-x-8">
+          <a href="browse.html" class="text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition flex items-center gap-2">
+            <i class="fa-solid fa-music"></i> Browse Beats
+          </a>
+          <a href="producers.html" class="text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition flex items-center gap-2">
+            <i class="fa-solid fa-users"></i> Producers
+          </a>
+          <a href="upload.html" class="text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition flex items-center gap-2">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Sell Beats
+          </a>
+          <a href="dashboard.html" class="text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition flex items-center gap-2">
+            <i class="fa-solid fa-chart-line"></i> Dashboard
+          </a>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button onclick="window.location.href='browse.html'" class="w-10 h-10 rounded-full border border-gray-300 dark:border-white/10 flex items-center justify-center text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5 transition" title="Search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
+          <button onclick="toggleTheme()" class="w-10 h-10 rounded-full border border-gray-300 dark:border-white/10 flex items-center justify-center text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-white/5 transition" title="Toggle Theme">
+            <i class="hidden dark:inline fa-solid fa-sun"></i>
+            <i class="inline dark:hidden fa-solid fa-moon"></i>
+          </button>
+          <span class="hidden sm:block text-xs font-bold text-gray-500 dark:text-gray-400 px-2 border-l border-r border-gray-300 dark:border-white/10 h-6 flex items-center">USD</span>
+          <button id="authButton" class="bg-gray-900 text-white dark:bg-white dark:text-black text-sm font-semibold px-6 py-2.5 rounded-lg hover:bg-gray-800 dark:hover:bg-gray-100 transition">
+            Login
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO SECTION WITH LIGHT 3D SNOW -->
+  <section id="heroSection" class="relative pt-24 pb-32 overflow-hidden bg-white dark:bg-[#0A0F0D] transition-colors duration-300">
+    <canvas id="heroSnow" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <div class="bg-glow w-[600px] h-[600px] bg-brand/10 top-[-100px] left-[-100px]"></div>
+    <div class="bg-glow w-[500px] h-[500px] bg-brand/5 bottom-[0px] right-[-100px]"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+        <div>
+          <h1 class="text-6xl md:text-7xl font-extrabold tracking-tight leading-[1.05] mb-6 text-gray-900 dark:text-white">
+            <span>200+ beats.</span><br>
+            <span class="text-brand">One is your next hit.</span>
+          </h1>
+          <p class="text-lg text-gray-500 dark:text-gray-400 max-w-lg mb-10 leading-relaxed">
+            Preview hip-hop, trap and drill beats free.<br>
+            Pay in USD or EcoCash and download instantly.
+          </p>
+
+          <div class="search-container bg-gray-50 dark:bg-[#111A16] border border-gray-200 dark:border-white/10 rounded-2xl p-3 max-w-xl transition-all mb-6">
+            <input id="heroSearchInput" type="text" placeholder="Describe a vibe, mood, or artist..." class="w-full bg-transparent border-none outline-none text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 px-3 py-2 text-sm">
+            <div class="flex items-center justify-between mt-2 px-3 pb-1">
+              <div class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-500">
+                <i class="fa-solid fa-bolt text-brand"></i>
+                AI search: mood, genre or artist
+              </div>
+              <button onclick="goSearch()" class="bg-gray-900 text-white dark:bg-white dark:text-black px-6 py-2 rounded-xl text-sm font-semibold hover:bg-gray-800 dark:hover:bg-gray-100 transition flex items-center gap-2">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                Search
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+            <span class="mr-2">Try:</span>
+            <a href="browse.html?q=Drake" class="px-3 py-1.5 bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg hover:border-gray-300 dark:hover:border-white/30 transition">Drake Type Beat</a>
+            <a href="browse.html?q=Eminem" class="px-3 py-1.5 bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg hover:border-gray-300 dark:hover:border-white/30 transition">Eminem Type Beat</a>
+            <a href="browse.html?q=Travis" class="px-3 py-1.5 bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg hover:border-gray-300 dark:hover:border-white/30 transition">Travis Scott Type Beat</a>
+          </div>
+        </div>
+
+        <div class="relative flex justify-center lg:justify-end perspective-container" id="hero-card-container">
+          <div class="absolute top-10 right-10 w-72 h-72 bg-brand/10 rounded-3xl -z-10 blur-sm cube-1 border border-brand/20"></div>
+          <div class="absolute top-20 right-0 w-72 h-72 bg-gray-200/50 dark:bg-white/5 rounded-3xl -z-10 blur-sm cube-2 border border-gray-300/50 dark:border-white/10"></div>
+
+          <div class="glass rounded-3xl p-6 w-full max-w-md relative z-10 interactive-card" id="hero-card">
+            <div class="flex items-center gap-2 text-brand text-xs font-semibold mb-6 uppercase tracking-wider layer-deep">
+              <i class="fa-solid fa-arrow-trend-up"></i>
+              #1 trending this week
+            </div>
+
+            <div class="flex items-center justify-between mb-8 layer-mid">
+              <div class="flex items-center gap-4">
+                <div class="relative">
+                  <img src="https://i.scdn.co/image/ab67616d0000e1a3178f884002851edc82ee6765" alt="Cover" class="w-16 h-16 rounded-xl object-cover border border-gray-200 dark:border-white/10">
+                  <div class="absolute -bottom-2 -right-2 bg-brand text-black text-[9px] font-bold px-1.5 py-0.5 rounded-md">NEW</div>
+                </div>
+                <div>
+                  <h3 class="text-xl font-bold text-gray-900 dark:text-white leading-tight">Rudo Kana Hondo</h3>
+                  <p class="text-sm text-gray-500 dark:text-gray-400">Klyve Beats <i class="fa-solid fa-circle-check text-brand text-xs ml-1"></i></p>
+                </div>
+              </div>
+              <button onclick="window.location.href='browse.html'" class="w-14 h-14 rounded-full bg-brand flex items-center justify-center hover:bg-brand-hover transition play-btn-3d layer-high">
+                <i class="fa-solid fa-play text-black ml-1"></i>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-1 h-12 mb-8 opacity-90 layer-deep">
+              <div class="wave-bar h-4"></div><div class="wave-bar h-8"></div><div class="wave-bar h-12 active"></div><div class="wave-bar h-6"></div>
+              <div class="wave-bar h-10 active"></div><div class="wave-bar h-4"></div><div class="wave-bar h-6"></div><div class="wave-bar h-8 active"></div>
+              <div class="wave-bar h-12"></div><div class="wave-bar h-10"></div><div class="wave-bar h-6 active"></div><div class="wave-bar h-4"></div>
+              <div class="wave-bar h-8 active"></div><div class="wave-bar h-12"></div><div class="wave-bar h-10 active"></div><div class="wave-bar h-6"></div>
+              <div class="wave-bar h-4"></div><div class="wave-bar h-8 active"></div><div class="wave-bar h-12"></div><div class="wave-bar h-6 active"></div>
+              <div class="wave-bar h-10"></div><div class="wave-bar h-4"></div><div class="wave-bar h-6 active"></div><div class="wave-bar h-8"></div>
+              <div class="wave-bar h-10 active"></div><div class="wave-bar h-6"></div><div class="wave-bar h-4"></div><div class="wave-bar h-8 active"></div>
+              <div class="wave-bar h-12 active"></div><div class="wave-bar h-6"></div>
+            </div>
+
+            <div class="flex items-center justify-between pt-6 border-t border-gray-200 dark:border-white/10 layer-mid">
+              <div class="text-sm text-gray-500 dark:text-gray-400">New School <span class="mx-2">•</span> 120 BPM</div>
+              <div class="bg-gray-100 dark:bg-[#1A2621] text-gray-900 dark:text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 border border-gray-200 dark:border-white/5">
+                <i class="fa-regular fa-credit-card text-gray-500 dark:text-gray-400"></i>
+                $49.00
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRENDING MARQUEE -->
+  <section class="border-y border-gray-200 dark:border-white/5 bg-gray-50 dark:bg-white/[0.02] py-8 transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-4 mb-4">
+      <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Trending beats <span class="text-brand">this week.</span></h2>
+      <p class="text-sm text-gray-500 dark:text-gray-400">What artists are playing and buying right now.</p>
+    </div>
+    <div class="overflow-hidden whitespace-nowrap">
+      <div class="inline-block animate-marquee">
+        <a href="browse.html" class="mx-6 text-sm text-gray-500 dark:text-gray-400 font-medium hover:text-gray-900 dark:hover:text-white transition"><i class="fa-solid fa-fire text-brand mr-1"></i> Dark Trap</a>
+        <a href="browse.html" class="mx-6 text-sm text-gray-500 dark:text-gray-400 font-medium hover:text-gray-900 dark:hover:text-white transition"><i class="fa-solid fa-guitar text-brand mr-1"></i> Guitar Beat</a>
+        <a href="browse.html" class="mx-6 text-sm text-gray-500 dark:text-gray-400 font-medium hover:text-gray-900 dark:hover:text-white transition"><i class="fa-solid fa-moon text-brand mr-1"></i> Night Drive</a>
+        <a href="browse.html" class="mx-6 text-sm text-gray-500 dark:text-gray-400 font-medium hover:text-gray-900 dark:hover:text-white transition"><i class="fa-solid fa-gem text-brand mr-1"></i> Travis Scott Type</a>
+        <a href="browse.html" class="mx-6 text-sm text-gray-500 dark:text-gray-400 font-medium hover:text-gray-900 dark:hover:text-white transition"><i class="fa-solid fa-rocket text-brand mr-1"></i> Metro Boomin</a>
+        <a href="browse.html" class="mx-6 text-sm text-gray-500 dark:text-gray-400 font-medium hover:text-gray-900 dark:hover:text-white transition"><i class="fa-solid fa-keyboard text-brand mr-1"></i> Piano Melody</a>
+        <a href="browse.html" class="mx-6 text-sm text-gray-500 dark:text-gray-400 font-medium hover:text-gray-900 dark:hover:text-white transition"><i class="fa-solid fa-fire text-brand mr-1"></i> Dark Trap</a>
+        <a href="browse.html" class="mx-6 text-sm text-gray-500 dark:text-gray-400 font-medium hover:text-gray-900 dark:hover:text-white transition"><i class="fa-solid fa-guitar text-brand mr-1"></i> Guitar Beat</a>
+        <a href="browse.html" class="mx-6 text-sm text-gray-500 dark:text-gray-400 font-medium hover:text-gray-900 dark:hover:text-white transition"><i class="fa-solid fa-moon text-brand mr-1"></i> Night Drive</a>
+        <a href="browse.html" class="mx-6 text-sm text-gray-500 dark:text-gray-400 font-medium hover:text-gray-900 dark:hover:text-white transition"><i class="fa-solid fa-gem text-brand mr-1"></i> Travis Scott Type</a>
+        <a href="browse.html" class="mx-6 text-sm text-gray-500 dark:text-gray-400 font-medium hover:text-gray-900 dark:hover:text-white transition"><i class="fa-solid fa-rocket text-brand mr-1"></i> Metro Boomin</a>
+        <a href="browse.html" class="mx-6 text-sm text-gray-500 dark:text-gray-400 font-medium hover:text-gray-900 dark:hover:text-white transition"><i class="fa-solid fa-keyboard text-brand mr-1"></i> Piano Melody</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- KICKSTART -->
+  <section class="max-w-7xl mx-auto px-4 py-24 relative z-10 bg-white dark:bg-[#0A0F0D] transition-colors duration-300">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+      <div>
+        <h2 class="text-4xl md:text-5xl font-bold tracking-tight mb-6 text-gray-900 dark:text-white">
+          Kickstart your <br><span class="text-brand">music career</span> today.
+        </h2>
+        <p class="text-gray-500 dark:text-gray-400 text-lg mb-8 leading-relaxed">
+          The Zimbo Beatz ecosystem is built to supercharge your sound. <span class="text-gray-900 dark:text-white font-medium">Ecocash</span> integrated. <span class="text-gray-900 dark:text-white font-medium">90%</span> to producers.
+        </p>
+        <img src="img/studio-image.jpg" alt="Studio" class="studio-img w-full rounded-2xl border border-gray-200 dark:border-white/10 shadow-xl dark:shadow-2xl mb-8" onerror="this.src='https://picsum.photos/seed/studio/800/400'">
+        <a href="browse.html" class="inline-flex items-center gap-2 bg-brand text-black px-8 py-3 rounded-xl font-bold hover:bg-brand-hover transition">
+          Get Started <i class="fa-solid fa-arrow-right"></i>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div class="bg-gray-50 dark:bg-[#111A16] border border-gray-200 dark:border-white/5 p-6 rounded-2xl hover:border-brand/50 transition">
+          <div class="w-10 h-10 rounded-lg bg-brand/10 flex items-center justify-center text-brand mb-4 text-xl"><i class="fa-solid fa-music"></i></div>
+          <h3 class="font-bold text-gray-900 dark:text-white mb-2">The Largest Zim Marketplace</h3>
+          <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">Access hundreds of exclusive beats from the fastest-growing community of local producers.</p>
+        </div>
+        <div class="bg-gray-50 dark:bg-[#111A16] border border-gray-200 dark:border-white/5 p-6 rounded-2xl hover:border-brand/50 transition">
+          <div class="w-10 h-10 rounded-lg bg-brand/10 flex items-center justify-center text-brand mb-4 text-xl"><i class="fa-solid fa-bolt"></i></div>
+          <h3 class="font-bold text-gray-900 dark:text-white mb-2">Seamless Ecocash Payments</h3>
+          <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">Effortless checkout with our integrated Ecocash system — no hassle, no hidden fees.</p>
+        </div>
+        <div class="bg-gray-50 dark:bg-[#111A16] border border-gray-200 dark:border-white/5 p-6 rounded-2xl hover:border-brand/50 transition">
+          <div class="w-10 h-10 rounded-lg bg-brand/10 flex items-center justify-center text-brand mb-4 text-xl"><i class="fa-solid fa-file-contract"></i></div>
+          <h3 class="font-bold text-gray-900 dark:text-white mb-2">Simple, Local Licensing</h3>
+          <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">Clear contracts tailored for Zim artists. Auto-generated lease agreements.</p>
+        </div>
+        <div class="bg-gray-50 dark:bg-[#111A16] border border-gray-200 dark:border-white/5 p-6 rounded-2xl hover:border-brand/50 transition">
+          <div class="w-10 h-10 rounded-lg bg-brand/10 flex items-center justify-center text-brand mb-4 text-xl"><i class="fa-solid fa-handshake"></i></div>
+          <h3 class="font-bold text-gray-900 dark:text-white mb-2">Community That Understands</h3>
+          <p class="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">Built by Zimbabweans, for Zimbabweans. Connect, collaborate, and win together.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GLOBAL HITS -->
+  <section class="max-w-7xl mx-auto px-4 py-20 border-t border-gray-200 dark:border-white/5 bg-white dark:bg-[#0A0F0D] transition-colors duration-300">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+      <div>
+        <h2 class="text-5xl md:text-7xl font-extrabold tracking-tight leading-[1.05] mb-6 text-gray-900 dark:text-white">
+          YES, THAT BEAT <br><span class="text-brand">WAS BOUGHT</span><br>ON ZIMBO BEATZ.
+        </h2>
+        <p class="text-gray-500 dark:text-gray-400 text-lg max-w-md mb-8">Millions of artists have found their perfect beat here. Your next hit is waiting.</p>
+        <a href="browse.html" class="inline-flex items-center gap-2 bg-gray-900 dark:bg-white text-white dark:text-black px-8 py-4 rounded-xl font-bold hover:bg-gray-800 dark:hover:bg-gray-100 transition">
+          Your next hit is waiting <i class="fa-solid fa-arrow-right"></i>
+        </a>
+      </div>
+
+      <div class="bg-gray-50 dark:bg-[#111A16] border border-gray-200 dark:border-white/5 p-6 rounded-3xl h-[500px] flex flex-col gap-4 overflow-hidden relative shadow-sm dark:shadow-2xl">
+        <div class="absolute inset-0 bg-gradient-to-b from-gray-50 dark:from-[#111A16] via-transparent to-gray-50 dark:to-[#111A16] z-0 pointer-events-none"></div>
+        <div class="flex-1 overflow-hidden flex items-center relative z-10">
+          <div id="marqueeTopTrack" class="flex gap-4 animate-slide-left"></div>
+        </div>
+        <div class="flex-1 overflow-hidden flex items-center relative z-10">
+          <div id="marqueeBottomTrack" class="flex gap-4 animate-slide-right"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BEAT LICENSES, CLEARLY EXPLAINED -->
+  <section class="max-w-7xl mx-auto px-4 py-24 border-t border-gray-200 dark:border-white/5 bg-white dark:bg-[#0A0F0D] transition-colors duration-300">
+    <div class="text-center mb-16">
+      <h2 class="text-4xl md:text-5xl font-bold tracking-tight mb-4 text-gray-900 dark:text-white">
+        Beat licenses, <span class="text-brand">clearly explained.</span>
+      </h2>
+      <p class="text-gray-500 dark:text-gray-400 text-lg">
+        Every beat shows its licenses, files and price before you buy.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 max-w-6xl mx-auto">
+
+      <!-- Free For Profit -->
+      <div class="bg-gray-50 dark:bg-[#111A16] border border-gray-200 dark:border-white/10 rounded-3xl p-8 relative flex flex-col hover:border-brand/30 dark:hover:border-white/20 transition duration-300">
+        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-1">Free For Profit</h3>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mb-8">For getting started</p>
+
+        <div class="mb-8">
+          <span class="text-4xl font-bold text-gray-900 dark:text-white tracking-tight">Free</span>
+        </div>
+
+        <div class="flex items-center gap-4 mb-6 border-b border-gray-200 dark:border-white/5 pb-6">
+          <div class="flex items-center gap-1.5 text-brand text-sm font-medium">
+            <i class="fa-solid fa-music"></i> MP3
+          </div>
+          <div class="flex items-center gap-1.5 text-gray-400 dark:text-gray-600 text-sm font-medium">
+            <i class="fa-solid fa-bolt"></i> WAV
+          </div>
+          <div class="flex items-center gap-1.5 text-gray-400 dark:text-gray-600 text-sm font-medium">
+            <i class="fa-solid fa-layer-group"></i> Stems
+          </div>
+        </div>
+
+        <div class="mb-6">
+          <div class="flex justify-between text-sm mb-2">
+            <span class="text-gray-500 dark:text-gray-400">Ownership</span>
+            <span class="text-gray-900 dark:text-white font-medium">Anyone can use it</span>
+          </div>
+          <div class="flex gap-1.5 h-1.5">
+            <div class="w-1/3 bg-brand rounded-full"></div>
+            <div class="w-1/3 bg-gray-200 dark:bg-gray-800 rounded-full"></div>
+            <div class="w-1/3 bg-gray-200 dark:bg-gray-800 rounded-full"></div>
+          </div>
+        </div>
+
+        <ul class="space-y-3 mb-8 flex-grow text-sm text-gray-600 dark:text-gray-300">
+          <li class="flex items-center gap-3"><i class="fa-solid fa-check text-brand flex-shrink-0"></i> Commercial use, with limits</li>
+          <li class="flex items-center gap-3"><i class="fa-solid fa-check text-brand flex-shrink-0"></i> Credit the producer</li>
+        </ul>
+
+        <a href="browse.html" class="text-brand font-medium hover:underline flex items-center gap-2 mt-auto">
+          Browse free beats <i class="fa-solid fa-arrow-right"></i>
+        </a>
+      </div>
+
+      <!-- Non-Exclusive -->
+      <div class="bg-gray-50 dark:bg-[#111A16] border border-brand/50 rounded-3xl p-8 relative flex flex-col hover:border-brand transition duration-300 shadow-[0_0_30px_rgba(16,185,129,0.05)]">
+        <div class="absolute -top-3.5 left-8 bg-brand text-black dark:text-[#0A0F0D] text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+          Most chosen
+        </div>
+
+        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-1">Non-Exclusive</h3>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mb-8">For most releases</p>
+
+        <div class="mb-8">
+          <p class="text-sm text-gray-500 dark:text-gray-400 mb-1">starts from</p>
+          <span class="text-4xl font-bold text-gray-900 dark:text-white tracking-tight"><span class="text-2xl mr-1">$</span>49.00</span>
+        </div>
+
+        <div class="flex items-center gap-4 mb-6 border-b border-gray-200 dark:border-white/5 pb-6">
+          <div class="flex items-center gap-1.5 text-brand text-sm font-medium">
+            <i class="fa-solid fa-music"></i> MP3
+          </div>
+          <div class="flex items-center gap-1.5 text-brand text-sm font-medium">
+            <i class="fa-solid fa-bolt"></i> WAV
+          </div>
+          <div class="flex items-center gap-1.5 text-gray-400 dark:text-gray-600 text-sm font-medium">
+            <i class="fa-solid fa-layer-group"></i> Stems
+          </div>
+        </div>
+
+        <div class="mb-6">
+          <div class="flex justify-between text-sm mb-2">
+            <span class="text-gray-500 dark:text-gray-400">Ownership</span>
+            <span class="text-gray-900 dark:text-white font-medium">Shared with other artists</span>
+          </div>
+          <div class="flex gap-1.5 h-1.5">
+            <div class="w-1/3 bg-brand rounded-full"></div>
+            <div class="w-1/3 bg-brand rounded-full"></div>
+            <div class="w-1/3 bg-gray-200 dark:bg-gray-800 rounded-full"></div>
+          </div>
+        </div>
+
+        <ul class="space-y-3 mb-8 flex-grow text-sm text-gray-600 dark:text-gray-300">
+          <li class="flex items-center gap-3"><i class="fa-solid fa-check text-brand flex-shrink-0"></i> Streaming and video</li>
+          <li class="flex items-center gap-3"><i class="fa-solid fa-check text-brand flex-shrink-0"></i> Wide distribution</li>
+        </ul>
+
+        <a href="browse.html" class="text-brand font-medium hover:underline flex items-center gap-2 mt-auto">
+          Browse beats <i class="fa-solid fa-arrow-right"></i>
+        </a>
+      </div>
+
+      <!-- Exclusive -->
+      <div class="bg-gray-50 dark:bg-[#111A16] border border-gray-200 dark:border-white/10 rounded-3xl p-8 relative flex flex-col hover:border-brand/30 dark:hover:border-white/20 transition duration-300">
+        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-1">Exclusive</h3>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mb-8">For full ownership</p>
+
+        <div class="mb-8">
+          <p class="text-sm text-gray-500 dark:text-gray-400 mb-1">starts from</p>
+          <span class="text-4xl font-bold text-gray-900 dark:text-white tracking-tight"><span class="text-2xl mr-1">$</span>199.00</span>
+        </div>
+
+        <div class="flex items-center gap-4 mb-6 border-b border-gray-200 dark:border-white/5 pb-6">
+          <div class="flex items-center gap-1.5 text-brand text-sm font-medium">
+            <i class="fa-solid fa-music"></i> MP3
+          </div>
+          <div class="flex items-center gap-1.5 text-brand text-sm font-medium">
+            <i class="fa-solid fa-bolt"></i> WAV
+          </div>
+          <div class="flex items-center gap-1.5 text-brand text-sm font-medium">
+            <i class="fa-solid fa-layer-group"></i> Stems
+          </div>
+        </div>
+
+        <div class="mb-6">
+          <div class="flex justify-between text-sm mb-2">
+            <span class="text-gray-500 dark:text-gray-400">Ownership</span>
+            <span class="text-gray-900 dark:text-white font-medium">Yours alone</span>
+          </div>
+          <div class="flex gap-1.5 h-1.5">
+            <div class="w-1/3 bg-brand rounded-full"></div>
+            <div class="w-1/3 bg-brand rounded-full"></div>
+            <div class="w-1/3 bg-brand rounded-full"></div>
+          </div>
+        </div>
+
+        <ul class="space-y-3 mb-8 flex-grow text-sm text-gray-600 dark:text-gray-300">
+          <li class="flex items-center gap-3"><i class="fa-solid fa-check text-brand flex-shrink-0"></i> Unlimited use</li>
+          <li class="flex items-center gap-3"><i class="fa-solid fa-check text-brand flex-shrink-0"></i> Taken off sale for others</li>
+        </ul>
+
+        <a href="browse.html" class="text-brand font-medium hover:underline flex items-center gap-2 mt-auto">
+          Browse beats <i class="fa-solid fa-arrow-right"></i>
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ELEVATE YOUR CAREER -->
+  <section class="max-w-7xl mx-auto px-4 py-24">
+    <div class="text-center mb-16">
+      <h1 class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white">Elevate Your Career</h1>
+      <p class="text-gray-500 mt-4 max-w-2xl mx-auto">Access top-tier music lawyers and publishing administrators to protect your catalog and get paid globally.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+      <div class="bg-[#111A16] border border-white/10 p-8 rounded-3xl hover:border-brand transition">
+        <div class="w-12 h-12 bg-brand/10 rounded-xl flex items-center justify-center text-brand mb-6 text-2xl"><i class="fa-solid fa-scale-balanced"></i></div>
+        <h3 class="text-xl font-bold text-white mb-2">Top Music Lawyers</h3>
+        <p class="text-gray-400 text-sm mb-6">Get your contracts reviewed, clear samples legally, and protect your intellectual property with vetted Zimbabwean entertainment lawyers.</p>
+        <button onclick="openRequestModal('legal')" class="w-full bg-white text-black font-bold py-3 rounded-xl hover:bg-gray-100 transition">Book Consultation</button>
+      </div>
+
+      <div class="bg-[#111A16] border border-white/10 p-8 rounded-3xl hover:border-brand transition">
+        <div class="w-12 h-12 bg-brand/10 rounded-xl flex items-center justify-center text-brand mb-6 text-2xl"><i class="fa-solid fa-globe"></i></div>
+        <h3 class="text-xl font-bold text-white mb-2">Publishing Administration</h3>
+        <p class="text-gray-400 text-sm mb-6">We register your beats with ZIMURA and global PROs (BMI, ASCAP, PRS) to ensure you collect every cent of royalty owed to you worldwide.</p>
+        <button onclick="openRequestModal('publishing')" class="w-full bg-white text-black font-bold py-3 rounded-xl hover:bg-gray-100 transition">Apply for Admin</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHAT MAKES ZIMBO BEATZ SO GREAT? -->
+  <section class="max-w-7xl mx-auto px-4 py-24 border-t border-gray-200 dark:border-white/5 bg-white dark:bg-[#0A0F0D] transition-colors duration-300">
+    <div class="text-center mb-16">
+      <h2 class="text-4xl md:text-5xl font-bold tracking-tight mb-4 text-gray-900 dark:text-white uppercase">WHAT MAKES ZIMBO BEATZ SO GREAT?</h2>
+      <p class="text-gray-500 dark:text-gray-400 text-lg">Don't just hear from us. Hear from our community.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+      <div class="bg-gray-50 dark:bg-[#111A16] border border-gray-200 dark:border-white/5 rounded-2xl overflow-hidden flex flex-col hover:border-brand/30 transition duration-300 group shadow-sm dark:shadow-none">
+        <div class="relative h-48 w-full bg-gray-200 dark:bg-gray-800 overflow-hidden">
+          <img src="img/t1.jpg" alt="Creator" class="testimonial-img w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.src='https://picsum.photos/seed/t1/600/400'">
+          <div class="absolute inset-0 bg-gradient-to-t from-gray-50 dark:from-[#111A16] to-transparent"></div>
+          <button onclick="window.location.href='browse.html'" class="absolute inset-0 m-auto w-12 h-12 bg-black/60 backdrop-blur rounded-full flex items-center justify-center text-white hover:bg-brand hover:text-black transition group-hover:scale-110 shadow-lg">
+            <i class="fa-solid fa-play ml-1"></i>
+          </button>
+        </div>
+        <div class="p-6 flex-grow flex flex-col justify-between">
+          <p class="text-gray-600 dark:text-gray-300 text-base leading-relaxed mb-6 text-left">"Zimbo Beatz enabled me to run my business efficiently."</p>
+          <div class="flex items-center gap-3 pt-4 border-t border-gray-200 dark:border-white/5">
+            <img src="img/klyve.jpg" alt="Avatar" class="w-10 h-10 rounded-full object-cover" onerror="this.src='https://i.pravatar.cc/150?img=11'">
+            <div class="text-left">
+              <p class="text-gray-900 dark:text-white font-bold text-sm">Klyve Beats</p>
+              <p class="text-gray-500 dark:text-gray-400 text-xs">Producer</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gray-50 dark:bg-[#111A16] border border-gray-200 dark:border-white/5 rounded-2xl overflow-hidden flex flex-col hover:border-brand/30 transition duration-300 group shadow-sm dark:shadow-none">
+        <div class="relative h-48 w-full bg-gray-200 dark:bg-gray-800 overflow-hidden">
+          <img src="img/t2.jpg" alt="Creator" class="testimonial-img w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.src='https://picsum.photos/seed/t2/600/400'">
+          <div class="absolute inset-0 bg-gradient-to-t from-gray-50 dark:from-[#111A16] to-transparent"></div>
+          <button onclick="window.location.href='browse.html'" class="absolute inset-0 m-auto w-12 h-12 bg-black/60 backdrop-blur rounded-full flex items-center justify-center text-white hover:bg-brand hover:text-black transition group-hover:scale-110 shadow-lg">
+            <i class="fa-solid fa-play ml-1"></i>
+          </button>
+        </div>
+        <div class="p-6 flex-grow flex flex-col justify-between">
+          <p class="text-gray-600 dark:text-gray-300 text-base leading-relaxed mb-6 text-left">"The community aspect is my favorite — artists and producers collaborate."</p>
+          <div class="flex items-center gap-3 pt-4 border-t border-gray-200 dark:border-white/5">
+            <img src="img/brizozo.JPG" alt="Avatar" class="w-10 h-10 rounded-full object-cover" onerror="this.src='https://i.pravatar.cc/150?img=12'">
+            <div class="text-left">
+              <p class="text-gray-900 dark:text-white font-bold text-sm">Briza</p>
+              <p class="text-gray-500 dark:text-gray-400 text-xs">Artist</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gray-50 dark:bg-[#111A16] border border-gray-200 dark:border-white/5 rounded-2xl overflow-hidden flex flex-col hover:border-brand/30 transition duration-300 group shadow-sm dark:shadow-none">
+        <div class="relative h-48 w-full bg-gray-200 dark:bg-gray-800 overflow-hidden">
+          <img src="img/t3.jpg" alt="Creator" class="testimonial-img w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.src='https://picsum.photos/seed/t3/600/400'">
+          <div class="absolute inset-0 bg-gradient-to-t from-gray-50 dark:from-[#111A16] to-transparent"></div>
+          <button onclick="window.location.href='browse.html'" class="absolute inset-0 m-auto w-12 h-12 bg-black/60 backdrop-blur rounded-full flex items-center justify-center text-white hover:bg-brand hover:text-black transition group-hover:scale-110 shadow-lg">
+            <i class="fa-solid fa-play ml-1"></i>
+          </button>
+        </div>
+        <div class="p-6 flex-grow flex flex-col justify-between">
+          <p class="text-gray-600 dark:text-gray-300 text-base leading-relaxed mb-6 text-left">"On the Pro Page, I can connect my domain and have a professional storefront."</p>
+          <div class="flex items-center gap-3 pt-4 border-t border-gray-200 dark:border-white/5">
+            <img src="img/kaycarian.jpg" alt="Avatar" class="w-10 h-10 rounded-full object-cover" onerror="this.src='https://i.pravatar.cc/150?img=13'">
+            <div class="text-left">
+              <p class="text-gray-900 dark:text-white font-bold text-sm">Kaycarian</p>
+              <p class="text-gray-500 dark:text-gray-400 text-xs">Entrepreneur</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-gray-200 dark:border-white/5 bg-gray-50 dark:bg-[#050806] py-16 transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+        <div class="col-span-1 md:col-span-1">
+          <a href="index.html" class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white mb-4 block">ZimboBeatz</a>
+          <p class="text-sm text-gray-500 dark:text-gray-500 mb-6">Make the World Listen.</p>
+          <div class="flex gap-4">
+            <a href="javascript:void(0)" onclick="alert('Twitter coming soon')" class="text-gray-500 dark:text-gray-400 hover:text-brand transition"><i class="fa-brands fa-twitter text-lg"></i></a>
+            <a href="javascript:void(0)" onclick="alert('Instagram coming soon')" class="text-gray-500 dark:text-gray-400 hover:text-brand transition"><i class="fa-brands fa-instagram text-lg"></i></a>
+            <a href="javascript:void(0)" onclick="alert('YouTube coming soon')" class="text-gray-500 dark:text-gray-400 hover:text-brand transition"><i class="fa-brands fa-youtube text-lg"></i></a>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-gray-900 dark:text-white font-bold mb-4">Explore</h4>
+          <ul class="space-y-3 text-sm text-gray-500 dark:text-gray-400">
+            <li><a href="browse.html" class="hover:text-brand transition">Browse Beats</a></li>
+            <li><a href="upload.html" class="hover:text-brand transition">Sell Beats</a></li>
+            <li><a href="producers.html" class="hover:text-brand transition">Producers</a></li>
+            <li><a href="dashboard.html" class="hover:text-brand transition">Dashboard</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-gray-900 dark:text-white font-bold mb-4">Account</h4>
+          <ul class="space-y-3 text-sm text-gray-500 dark:text-gray-400">
+            <li><a href="my-purchases.html" class="hover:text-brand transition">My Purchases</a></li>
+            <li><a href="my-playlist.html" class="hover:text-brand transition">Favorites</a></li>
+            <li><a href="license-generator.html" class="hover:text-brand transition">License Generator</a></li>
+            <li><a href="admin-simple.html" class="hover:text-brand transition">Admin Panel</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="text-gray-900 dark:text-white font-bold mb-4">Get the App</h4>
+          <div class="flex flex-col gap-3">
+            <a href="javascript:void(0)" onclick="alert('Mobile app coming soon')" class="bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg px-4 py-2 flex items-center gap-3 hover:bg-gray-50 dark:hover:bg-white/10 transition">
+              <i class="fa-brands fa-apple text-2xl text-gray-900 dark:text-white"></i>
+              <div class="flex flex-col"><span class="text-[10px] text-gray-500 dark:text-gray-400 uppercase">Download on the</span><span class="text-sm font-bold text-gray-900 dark:text-white">App Store</span></div>
+            </a>
+            <a href="javascript:void(0)" onclick="alert('Mobile app coming soon')" class="bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg px-4 py-2 flex items-center gap-3 hover:bg-gray-50 dark:hover:bg-white/10 transition">
+              <i class="fa-brands fa-google-play text-xl text-gray-900 dark:text-white"></i>
+              <div class="flex flex-col"><span class="text-[10px] text-gray-500 dark:text-gray-400 uppercase">GET IT ON</span><span class="text-sm font-bold text-gray-900 dark:text-white">Google Play</span></div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="border-t border-gray-200 dark:border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-gray-500 dark:text-gray-600">
+        <p>&copy; 2026 Zimbo Beatz, Inc. All rights reserved.</p>
+        <div class="flex gap-4 mt-4 md:mt-0">
+          <a href="javascript:void(0)" onclick="alert('Terms coming soon')" class="hover:text-gray-900 dark:hover:text-gray-400">Terms</a>
+          <a href="javascript:void(0)" onclick="alert('Privacy coming soon')" class="hover:text-gray-900 dark:hover:text-gray-400">Privacy</a>
+          <a href="javascript:void(0)" onclick="alert('Cookies coming soon')" class="hover:text-gray-900 dark:hover:text-gray-400">Cookies</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- AUTH MODAL -->
+  <div id="authModal" class="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-sm flex items-center justify-center z-[999] hidden">
+    <div class="bg-white dark:bg-[#111A16] border border-gray-200 dark:border-white/10 p-8 rounded-2xl max-w-md w-full shadow-2xl relative">
+      <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white text-2xl">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <h2 id="modalTitle" class="text-2xl font-bold text-gray-900 dark:text-white mb-6">Login / Sign Up</h2>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Email</label>
+          <input type="email" id="authEmail" class="w-full bg-gray-50 dark:bg-[#0A0F0D] border border-gray-300 dark:border-white/10 rounded-lg p-3 text-gray-900 dark:text-white focus:outline-none focus:border-brand transition" required>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Password</label>
+          <input type="password" id="authPassword" class="w-full bg-gray-50 dark:bg-[#0A0F0D] border border-gray-300 dark:border-white/10 rounded-lg p-3 text-gray-900 dark:text-white focus:outline-none focus:border-brand transition" required minlength="6">
+        </div>
+
+        <div id="signupFields" class="hidden space-y-4 pt-2">
+          <div>
+            <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Full Name</label>
+            <input type="text" id="authFullName" class="w-full bg-gray-50 dark:bg-[#0A0F0D] border border-gray-300 dark:border-white/10 rounded-lg p-3 text-gray-900 dark:text-white">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">EcoCash Number</label>
+            <input type="tel" id="authPhone" class="w-full bg-gray-50 dark:bg-[#0A0F0D] border border-gray-300 dark:border-white/10 rounded-lg p-3 text-gray-900 dark:text-white" placeholder="077 123 4567">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-2">I am a...</label>
+            <div class="flex gap-3">
+              <button type="button" id="roleArtist" onclick="selectRole('artist')" class="flex-1 py-2 rounded-lg border border-gray-300 dark:border-white/10 text-gray-600 dark:text-gray-400 text-sm font-medium">Artist</button>
+              <button type="button" id="roleProducer" onclick="selectRole('producer')" class="flex-1 py-2 rounded-lg border border-gray-300 dark:border-white/10 text-gray-600 dark:text-gray-400 text-sm font-medium">Producer</button>
+            </div>
+            <input type="hidden" id="authRole" value="artist">
+          </div>
+        </div>
+
+        <button type="submit" id="authSubmitBtn" class="w-full bg-brand text-black font-bold py-3 rounded-lg hover:bg-brand-hover transition mt-4">Continue</button>
+      </form>
+
+      <p class="text-xs text-gray-500 text-center mt-4">
+        <span id="toggleText">New here?</span> <span id="toggleLink" class="text-brand cursor-pointer hover:underline" onclick="toggleAuthMode()">Create an account</span>
+      </p>
+      <div id="authError" class="text-red-500 dark:text-red-400 text-xs text-center mt-2 h-4"></div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://wesobppczqifjwerafkp.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_LgnYY3mZjB1QcF5RP3a1oQ_-4TcyfI7";
+    const { createClient } = supabase;
+    const _supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let currentMode = 'login';
+    let selectedRole = 'artist';
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      if (html.classList.contains('dark')) { html.classList.remove('dark'); localStorage.theme = 'light'; }
+      else { html.classList.add('dark'); localStorage.theme = 'dark'; }
+      if (window.rebuildSnow) window.rebuildSnow();
+    }
+
+    function goSearch() {
+      const q = document.getElementById('heroSearchInput')?.value?.trim() || '';
+      window.location.href = 'browse.html' + (q ? ('?q=' + encodeURIComponent(q)) : '');
+    }
+
+    function openRequestModal(type) {
+      const subject = type === 'legal' ? 'Legal Consultation Request' : 'Publishing Administration Request';
+      window.location.href = 'mailto:support@zimbobeatz.co.zw?subject=' + encodeURIComponent(subject);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('authButton').onclick = () => { currentMode = 'login'; openModal(); };
+      const params = new URLSearchParams(location.search);
+      if (params.get('login') === '1') { currentMode = 'login'; openModal(); }
+      renderMarquee();
+      checkSession();
+      init3DTilt();
+      initHeroSnow3D();
+    });
+
+    // ===== LIGHTWEIGHT 3D SNOW (pre-rendered sprites, capped, pauses off-screen) =====
+    function initHeroSnow3D() {
+      const canvas = document.getElementById('heroSnow');
+      const hero = document.getElementById('heroSection');
+      if (!canvas || !hero) return;
+
+      const ctx = canvas.getContext('2d', { alpha: true });
+      let width = 0, height = 0;
+      let flakes = [];
+      let rafId = null;
+      let visible = true;
+      let running = false;
+      let sprites = [];
+
+      function buildSprites() {
+        const isDark = document.documentElement.classList.contains('dark');
+        const baseSizes = [10, 18, 28];
+        sprites = baseSizes.map(sz => {
+          const c = document.createElement('canvas');
+          c.width = c.height = sz * 2;
+          const g = c.getContext('2d');
+          const r = sz;
+          const grad = g.createRadialGradient(r * 0.85, r * 0.85, 0, r, r, r);
+          if (isDark) {
+            grad.addColorStop(0, 'rgba(255,255,255,1)');
+            grad.addColorStop(0.55, 'rgba(255,255,255,0.82)');
+            grad.addColorStop(1, 'rgba(255,255,255,0)');
+          } else {
+            // white snow with faint emerald rim so it reads on light background
+            grad.addColorStop(0, 'rgba(255,255,255,1)');
+            grad.addColorStop(0.45, 'rgba(255,255,255,0.92)');
+            grad.addColorStop(0.75, 'rgba(16,185,129,0.28)');
+            grad.addColorStop(1, 'rgba(16,185,129,0)');
+          }
+          g.fillStyle = grad;
+          g.beginPath();
+          g.arc(r, r, r, 0, Math.PI * 2);
+          g.fill();
+          return c;
+        });
+      }
+
+      function resize() {
+        const rect = hero.getBoundingClientRect();
+        width = Math.floor(rect.width);
+        height = Math.floor(rect.height);
+        canvas.width = width;
+        canvas.height = height;
+      }
+
+      function makeFlake(resetTop) {
+        const z = 0.3 + Math.random() * 1.0; // depth 0.3 .. 1.3
+        const spriteIdx = z < 0.65 ? 0 : (z < 1.05 ? 1 : 2);
+        const base = spriteIdx === 0 ? 10 : (spriteIdx === 1 ? 18 : 28);
+        const scale = 0.6 + z * 0.5;
+        return {
+          x: Math.random() * width,
+          y: resetTop ? -20 : Math.random() * height,
+          z,
+          spriteIdx,
+          size: base * scale * 0.5,
+          vy: (0.35 + Math.random() * 0.55) * z + 0.12,
+          vx: (Math.random() - 0.5) * 0.25 * z,
+          sway: Math.random() * Math.PI * 2,
+          swaySpeed: 0.008 + Math.random() * 0.015,
+          alpha: 0.35 + (z / 1.3) * 0.55
+        };
+      }
+
+      function initFlakes() {
+        const count = Math.min(46, Math.max(24, Math.floor(width / 36)));
+        flakes = Array.from({ length: count }, () => makeFlake(false));
+      }
+
+      function drawFrame() {
+        if (!running) { rafId = null; return; }
+        ctx.clearRect(0, 0, width, height);
+
+        // far flakes first (cheap sort on ~40 items)
+        const sorted = flakes.slice().sort((a, b) => a.z - b.z);
+
+        for (const f of sorted) {
+          f.sway += f.swaySpeed;
+          f.y += f.vy;
+          f.x += f.vx + Math.sin(f.sway) * 0.22 * f.z;
+
+          if (f.y - f.size > height + 10) {
+            Object.assign(f, makeFlake(true));
+            f.x = Math.random() * width;
+          } else if (f.x < -f.size) {
+            f.x = width + f.size;
+          } else if (f.x > width + f.size) {
+            f.x = -f.size;
+          }
+
+          const spr = sprites[f.spriteIdx];
+          if (!spr) continue;
+          const s = f.size;
+          ctx.globalAlpha = f.alpha;
+          ctx.drawImage(spr, f.x - s, f.y - s, s * 2, s * 2);
+        }
+
+        ctx.globalAlpha = 1;
+        rafId = requestAnimationFrame(drawFrame);
+      }
+
+      function syncLoop() {
+        const shouldRun = visible && !document.hidden;
+        if (shouldRun && !rafId) {
+          running = true;
+          rafId = requestAnimationFrame(drawFrame);
+        } else if (!shouldRun && rafId) {
+          running = false;
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      buildSprites();
+      resize();
+      initFlakes();
+      window.rebuildSnow = buildSprites;
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(entries => {
+          entries.forEach(e => {
+            visible = e.isIntersecting;
+            syncLoop();
+          });
+        }, { threshold: 0.01 }).observe(hero);
+      } else {
+        syncLoop();
+      }
+
+      document.addEventListener('visibilitychange', syncLoop);
+
+      window.addEventListener('resize', () => {
+        resize();
+        initFlakes();
+      });
+    }
+
+    function init3DTilt() {
+      const container = document.getElementById('hero-card-container');
+      const card = document.getElementById('hero-card');
+      if (!container || !card) return;
+      if (window.matchMedia('(max-width: 1024px)').matches) return;
+
+      container.addEventListener('mousemove', (e) => {
+        const rect = container.getBoundingClientRect();
+        const x = e.clientX - rect.left, y = e.clientY - rect.top;
+        const rotateX = ((y - rect.height / 2) / (rect.height / 2)) * -15;
+        const rotateY = ((x - rect.width / 2) / (rect.width / 2)) * 15;
+        card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02,1.02,1.02)`;
+      });
+      container.addEventListener('mouseleave', () => {
+        card.style.transform = 'rotateX(0) rotateY(0) scale3d(1,1,1)';
+      });
+    }
+
+    async function checkSession() {
+      const { data: { user } } = await _supabase.auth.getUser();
+      const authBtn = document.getElementById('authButton');
+      if (user) {
+        const { data: profile } = await _supabase.from('profiles').select('full_name, role').eq('id', user.id).single();
+        authBtn.innerHTML = `<i class="fa-solid fa-user mr-1"></i> ${profile?.full_name || user.email}`;
+        authBtn.onclick = () => window.location.href = 'my-purchases.html';
+        authBtn.className = 'bg-brand/20 text-brand border border-brand text-sm font-semibold px-5 py-2.5 rounded-lg transition';
+      }
+    }
+
+    function openModal() {
+      document.getElementById('authModal').classList.remove('hidden');
+      document.getElementById('authError').textContent = '';
+      if (currentMode === 'signup') {
+        document.getElementById('modalTitle').textContent = 'Create an Account';
+        document.getElementById('authSubmitBtn').textContent = 'Sign Up';
+        document.getElementById('signupFields').classList.remove('hidden');
+        document.getElementById('toggleText').textContent = 'Already have an account?';
+        document.getElementById('toggleLink').textContent = 'Log in';
+      } else {
+        document.getElementById('modalTitle').textContent = 'Welcome Back';
+        document.getElementById('authSubmitBtn').textContent = 'Log In';
+        document.getElementById('signupFields').classList.add('hidden');
+        document.getElementById('toggleText').textContent = "Don't have an account?";
+        document.getElementById('toggleLink').textContent = 'Sign up';
+      }
+    }
+
+    function closeModal() { document.getElementById('authModal').classList.add('hidden'); }
+    function toggleAuthMode() { currentMode = currentMode === 'login' ? 'signup' : 'login'; openModal(); }
+
+    function selectRole(role) {
+      selectedRole = role;
+      document.getElementById('authRole').value = role;
+      const artistBtn = document.getElementById('roleArtist');
+      const producerBtn = document.getElementById('roleProducer');
+      if (role === 'artist') {
+        artistBtn.className = 'flex-1 py-2 rounded-lg border border-brand bg-brand/10 text-brand text-sm font-medium transition';
+        producerBtn.className = 'flex-1 py-2 rounded-lg border border-gray-300 dark:border-white/10 text-gray-500 dark:text-gray-400 text-sm font-medium transition';
+      } else {
+        producerBtn.className = 'flex-1 py-2 rounded-lg border border-brand bg-brand/10 text-brand text-sm font-medium transition';
+        artistBtn.className = 'flex-1 py-2 rounded-lg border border-gray-300 dark:border-white/10 text-gray-500 dark:text-gray-400 text-sm font-medium transition';
+      }
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('authEmail').value;
+      const password = document.getElementById('authPassword').value;
+      const errorEl = document.getElementById('authError');
+      errorEl.textContent = '';
+
+      const btn = document.getElementById('authSubmitBtn');
+      const originalText = btn.textContent;
+      btn.textContent = 'Processing...';
+      btn.disabled = true;
+
+      try {
+        if (currentMode === 'signup') {
+          const fullName = document.getElementById('authFullName').value;
+          const phone = document.getElementById('authPhone').value;
+          const { error } = await _supabase.auth.signUp({
+            email, password,
+            options: {
+              data: {
+                full_name: fullName,
+                role: selectedRole,
+                ecocash_number: phone,
+                avatar_url: `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}&background=10B981&color=000`
+              }
+            }
+          });
+          if (error) throw error;
+          alert('Check your email to verify your account!');
+          closeModal();
+          if (selectedRole === 'producer') window.location.href = 'dashboard.html';
+        } else {
+          const { error } = await _supabase.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          closeModal();
+          window.location.reload();
+        }
+      } catch (err) {
+        errorEl.textContent = err.message;
+        btn.textContent = originalText;
+        btn.disabled = false;
+      }
+    }
+
+    const hitTracks = [
+      "https://i.scdn.co/image/ab67616d0000e1a3178f884002851edc82ee6765",
+      "https://i.scdn.co/image/ab67616d0000e1a3c1b8f928ff05c0249a24c546",
+      "https://i.scdn.co/image/ab67616d0000e1a34f0c3b7a27cefe7f390477a7",
+      "https://i.scdn.co/image/ab67616d0000e1a320a5c90f30f9a8537c7bf379",
+      "https://i.scdn.co/image/ab67616d0000e1a358242baad23e3f530c04bfde",
+      "https://i.scdn.co/image/ab67616d0000e1a37281e3b2013b4b89951ba106"
+    ];
+
+    function renderMarquee() {
+      const topTrack = document.getElementById('marqueeTopTrack');
+      const bottomTrack = document.getElementById('marqueeBottomTrack');
+      if (!topTrack || !bottomTrack) return;
+      const loopItems = [...hitTracks, ...hitTracks, ...hitTracks];
+      const html = loopItems.map(u => `<img src="${u}" alt="Track" class="w-36 md:w-48 aspect-square object-cover rounded-lg border border-gray-200 dark:border-white/10 hover:border-brand transition-all cursor-pointer hover:scale-105 shadow-md dark:shadow-xl">`).join('');
+      topTrack.innerHTML = html;
+      bottomTrack.innerHTML = html;
+    }
+  </script>
+</body>
+</html>
